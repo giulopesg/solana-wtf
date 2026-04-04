@@ -1,26 +1,369 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("https://fonts.gstatic.com/s/pressstart2p/v15/e3t4euO8T-267oIAQAu6jDQyK3nVivM.woff2")
+    format("woff2");
+  font-display: swap;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --sol-purple: #9945ff;
+  --sol-green: #14f195;
+  --sol-blue: #03e1ff;
+  --sol-magenta: #dc1fff;
+  --sol-green-alt: #00ffa3;
+  --sol-pink: #ff6b9d;
+
+  --bg-0: #0b0d1a;
+  --bg-1: #0e1225;
+  --bg-2: #131733;
+  --surface-1: #161b35;
+  --surface-2: #1c2245;
+  --surface-3: #242b55;
+  --border: rgba(153, 69, 255, 0.12);
+  --border-hover: rgba(153, 69, 255, 0.5);
+
+  --text-primary: #eef0ff;
+  --text-secondary: #9ba3cc;
+  --text-muted: #4f5680;
+
+  --glow-purple: rgba(153, 69, 255, 0.25);
+  --glow-green: rgba(20, 241, 149, 0.15);
+  --glow-pink: rgba(255, 107, 157, 0.2);
+  --glow-blue: rgba(3, 225, 255, 0.2);
+
+  --background: var(--bg-0);
+  --foreground: var(--text-primary);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-sol-purple: var(--sol-purple);
+  --color-sol-green: var(--sol-green);
+  --color-sol-blue: var(--sol-blue);
+  --color-sol-magenta: var(--sol-magenta);
+  --color-sol-pink: var(--sol-pink);
+  --color-bg-1: var(--bg-1);
+  --color-bg-2: var(--bg-2);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-hover: var(--border-hover);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Fira Code", "JetBrains Mono", monospace;
+  --font-pixel: "Press Start 2P", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-3) transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-0);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(
+    135deg,
+    var(--sol-purple) 0%,
+    var(--sol-blue) 50%,
+    var(--sol-green) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Glow card base */
+.glow-card {
+  background: linear-gradient(
+    135deg,
+    rgba(22, 27, 53, 0.9),
+    rgba(28, 34, 69, 0.7)
+  );
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.glow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    transparent 30%,
+    rgba(153, 69, 255, 0.15) 50%,
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.glow-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px var(--glow-purple), 0 0 60px var(--glow-green);
+}
+
+.glow-card:hover::before {
+  opacity: 1;
+}
+
+/* Personality card variants */
+.personality-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.personality-card:hover {
+  transform: translateY(-6px) scale(1.02);
+}
+
+/* Neon border glow */
+.neon-border-purple {
+  box-shadow: inset 0 0 20px rgba(153, 69, 255, 0.1),
+    0 0 20px rgba(153, 69, 255, 0.15);
+  border: 1px solid rgba(153, 69, 255, 0.3);
+}
+
+.neon-border-green {
+  box-shadow: inset 0 0 20px rgba(20, 241, 149, 0.1),
+    0 0 20px rgba(20, 241, 149, 0.15);
+  border: 1px solid rgba(20, 241, 149, 0.3);
+}
+
+.neon-border-blue {
+  box-shadow: inset 0 0 20px rgba(3, 225, 255, 0.1),
+    0 0 20px rgba(3, 225, 255, 0.15);
+  border: 1px solid rgba(3, 225, 255, 0.3);
+}
+
+.neon-border-pink {
+  box-shadow: inset 0 0 20px rgba(255, 107, 157, 0.1),
+    0 0 20px rgba(255, 107, 157, 0.15);
+  border: 1px solid rgba(255, 107, 157, 0.3);
+}
+
+.neon-border-magenta {
+  box-shadow: inset 0 0 20px rgba(220, 31, 255, 0.1),
+    0 0 20px rgba(220, 31, 255, 0.15);
+  border: 1px solid rgba(220, 31, 255, 0.3);
+}
+
+/* Hero glow orbs */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* Pixel badge */
+.pixel-badge {
+  font-family: "Press Start 2P", monospace;
+  font-size: 7px;
+  line-height: 1;
+  padding: 4px 8px;
+  border: 1.5px solid;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+
+/* Neon button */
+.neon-btn {
+  position: relative;
+  background: linear-gradient(135deg, var(--sol-purple), var(--sol-green));
+  border: none;
+  border-radius: 12px;
+  padding: 12px 28px;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px rgba(153, 69, 255, 0.3);
+}
+
+.neon-btn:hover {
+  box-shadow: 0 6px 30px rgba(153, 69, 255, 0.5),
+    0 0 60px rgba(20, 241, 149, 0.2);
+  transform: translateY(-2px);
+}
+
+/* Category pill */
+.category-pill {
+  font-size: 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.category-pill:hover,
+.category-pill.active {
+  border-color: var(--sol-purple);
+  color: var(--sol-purple);
+  background: rgba(153, 69, 255, 0.1);
+  box-shadow: 0 0 15px rgba(153, 69, 255, 0.15);
+}
+
+/* Character avatar placeholder */
+.avatar-placeholder {
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+/* Game card thumbnail placeholder */
+.game-thumb {
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.game-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 50%,
+    rgba(11, 13, 26, 0.8) 100%
+  );
+}
+
+/* Search bar special */
+.search-glow {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  transition: all 0.4s ease;
+}
+
+.search-glow:hover,
+.search-glow:focus-within {
+  border-color: rgba(153, 69, 255, 0.4);
+  box-shadow: 0 0 30px var(--glow-purple), 0 0 60px var(--glow-green);
+}
+
+/* Section heading */
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.section-heading h2 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Grid background */
+.grid-bg {
+  background-image: radial-gradient(
+      ellipse at 20% 0%,
+      rgba(153, 69, 255, 0.08) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 80% 0%,
+      rgba(20, 241, 149, 0.05) 0%,
+      transparent 50%
+    ),
+    linear-gradient(rgba(153, 69, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(153, 69, 255, 0.02) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    48px 48px,
+    48px 48px;
+}
+
+/* Animations */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float 4s ease-in-out 1s infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background-size: 200% auto;
+  animation: shimmer 3s linear infinite;
+}
+
+/* Stats counter */
+.stat-glow {
+  text-shadow: 0 0 20px currentColor;
 }
