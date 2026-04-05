@@ -53,8 +53,7 @@ interface Skin {
   id: string;
   src: string;
   label: string;
-  locked: boolean;
-  req?: string;
+  unlockAt?: number; // decode count required, undefined = always available
 }
 
 interface Personality {
@@ -78,9 +77,9 @@ const PERSONALITIES: Personality[] = [
     shortDesc: "Kawaii",
     desc: "Cute anime-style explanations with uwu energy",
     skins: [
-      { id: "darkcyber", src: "/personalities/maidchain-herodarkcyber.png", label: "Dark Cyber", locked: false },
-      { id: "cyber", src: "/personalities/maidchain-herocyber.png", label: "Neon Cyber", locked: true, req: "Decode 5 terms with Maid-chan" },
-      { id: "classic", src: "/personalities/maidchan-hero.png", label: "Classic", locked: true, req: "Decode 15 terms with Maid-chan" },
+      { id: "darkcyber", src: "/personalities/maidchain-herodarkcyber.png", label: "Dark Cyber" },
+      { id: "cyber", src: "/personalities/maidchain-herocyber.png", label: "Neon Cyber", unlockAt: 5 },
+      { id: "classic", src: "/personalities/maidchan-hero.png", label: "Classic", unlockAt: 15 },
     ],
   },
   {
@@ -92,9 +91,9 @@ const PERSONALITIES: Personality[] = [
     shortDesc: "Epic",
     desc: "Fantasy RPG narrative like a dungeon master",
     skins: [
-      { id: "darkcyber", src: "/personalities/dedmaster-herodarkcyber.png", label: "Dark Cyber", locked: false },
-      { id: "cyber", src: "/personalities/dedmaster-herocyber.png", label: "Neon Cyber", locked: true, req: "Decode 5 terms with DnD Master" },
-      { id: "classic", src: "/personalities/dedmaster-hero.png", label: "Classic", locked: true, req: "Decode 15 terms with DnD Master" },
+      { id: "darkcyber", src: "/personalities/dedmaster-herodarkcyber.png", label: "Dark Cyber" },
+      { id: "cyber", src: "/personalities/dedmaster-herocyber.png", label: "Neon Cyber", unlockAt: 5 },
+      { id: "classic", src: "/personalities/dedmaster-hero.png", label: "Classic", unlockAt: 15 },
     ],
   },
   {
@@ -315,7 +314,8 @@ export default function HeroSection({ totalTerms = 0, totalCategories = 0 }: Her
   const active = PERSONALITIES.find((p) => p.id === personality)!;
   const isPersonalityLocked = !unlockedIds.includes(active.id);
   const activeSkin = active.skins[skinIdx] ?? null;
-  const isSkinLocked = activeSkin?.locked ?? false;
+  const decodeCount = progress.decodeCounts[active.id] || 0;
+  const isSkinLocked = activeSkin?.unlockAt ? decodeCount < activeSkin.unlockAt : false;
   const heroSrc = activeSkin?.src ?? null;
 
   const ht = HERO_I18N[locale] || HERO_I18N.en;
@@ -437,11 +437,11 @@ export default function HeroSection({ totalTerms = 0, totalCategories = 0 }: Her
               >
                 {isPersonalityLocked
                   ? getUnlockRequirement(active.id)
-                  : activeSkin?.req ?? ""}
+                  : `Decode ${activeSkin?.unlockAt} terms with ${active.name} (${decodeCount}/${activeSkin?.unlockAt})`}
               </p>
 
               <Link
-                href="/games"
+                href={isPersonalityLocked ? "/games" : "/decoder"}
                 className="inline-flex items-center gap-2 px-5 py-2 text-xs font-semibold transition-all duration-150"
                 style={{
                   fontFamily: "var(--font-orbitron)",
@@ -453,7 +453,7 @@ export default function HeroSection({ totalTerms = 0, totalCategories = 0 }: Her
                   boxShadow: "0 0 12px rgba(255,0,63,0.25), inset 0 0 8px rgba(255,0,63,0.06)",
                 }}
               >
-                PLAY GAMES
+                {isPersonalityLocked ? "PLAY GAMES" : "GO DECODE"}
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
@@ -474,6 +474,7 @@ export default function HeroSection({ totalTerms = 0, totalCategories = 0 }: Her
         <div className="flex items-center justify-center gap-3 mt-4">
           {active.skins.map((skin, i) => {
             const isActiveSkin = i === skinIdx;
+            const skinLocked = skin.unlockAt ? decodeCount < skin.unlockAt : false;
             return (
               <button
                 key={skin.id}
@@ -496,10 +497,10 @@ export default function HeroSection({ totalTerms = 0, totalCategories = 0 }: Her
                   fill
                   className="object-cover"
                   style={{
-                    filter: skin.locked ? "brightness(0.25) blur(1px)" : "none",
+                    filter: skinLocked ? "brightness(0.25) blur(1px)" : "none",
                   }}
                 />
-                {skin.locked && (
+                {skinLocked && (
                   <div
                     className="absolute inset-0 flex items-center justify-center z-10"
                     style={{ background: "rgba(10,11,16,0.4)" }}
@@ -516,7 +517,7 @@ export default function HeroSection({ totalTerms = 0, totalCategories = 0 }: Her
                     background: "rgba(10,11,16,0.75)",
                     fontFamily: "var(--font-fira-code)",
                     fontSize: 7,
-                    color: skin.locked ? "#FF003F" : active.color,
+                    color: skinLocked ? "#FF003F" : active.color,
                     letterSpacing: "0.05em",
                   }}
                 >
