@@ -82,7 +82,7 @@ export default function ConnectionsGame() {
   const config = CONNECTIONS_CONFIG[difficulty];
 
   useEffect(() => {
-    fetch("/api/games/terms?count=80")
+    fetch(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/games/terms?count=80`)
       .then((r) => r.json())
       .then(setTerms);
   }, []);
@@ -161,7 +161,7 @@ export default function ConnectionsGame() {
   };
 
   const newGame = () => {
-    fetch("/api/games/terms?count=80")
+    fetch(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/games/terms?count=80`)
       .then((r) => r.json())
       .then((freshTerms: GlossaryTerm[]) => {
         setTerms(freshTerms);

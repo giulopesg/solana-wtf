@@ -72,7 +72,7 @@ export default function SpeedRunGame() {
   const config = SPEEDRUN_CONFIG[difficulty];
 
   useEffect(() => {
-    fetch("/api/games/terms?count=60")
+    fetch(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/games/terms?count=60`)
       .then((r) => r.json())
       .then(setTerms);
   }, []);

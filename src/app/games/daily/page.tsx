@@ -69,7 +69,7 @@ export default function WTFDaily() {
   const config = DAILY_CONFIG[difficulty];
 
   useEffect(() => {
-    fetch("/api/games/terms?count=100")
+    fetch(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/games/terms?count=100`)
       .then((r) => r.json())
       .then((terms: GlossaryTerm[]) => {
         setAllTerms(terms);

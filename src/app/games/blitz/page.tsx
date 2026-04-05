@@ -56,7 +56,7 @@ export default function CategoryBlitz() {
   const config = BLITZ_CONFIG[difficulty];
 
   useEffect(() => {
-    fetch("/api/games/terms?count=80")
+    fetch(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/games/terms?count=80`)
       .then((r) => r.json())
       .then(setTerms);
   }, []);
