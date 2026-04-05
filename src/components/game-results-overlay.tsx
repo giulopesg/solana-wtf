@@ -106,7 +106,7 @@ export default function GameResultsOverlay({
     unsolvedGroups, dailyAttempts, dailyHints, dailyTermName, dailyTermId,
   });
 
-  return createPortal(
+  const overlay = createPortal(
     <div
       className="fixed inset-0 z-[9998] flex items-center justify-center px-4"
       style={{
@@ -425,8 +425,6 @@ export default function GameResultsOverlay({
         </div>
       </div>
 
-      <AuthModal open={showAuth} onClose={() => setShowAuth(false)} />
-
       <style jsx global>{`
         @keyframes overlay-fade-in {
           from { opacity: 0; }
@@ -449,5 +447,12 @@ export default function GameResultsOverlay({
       `}</style>
     </div>,
     document.body
+  );
+
+  return (
+    <>
+      {overlay}
+      <AuthModal open={showAuth} onClose={() => setShowAuth(false)} />
+    </>
   );
 }
