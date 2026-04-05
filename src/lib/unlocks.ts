@@ -167,8 +167,9 @@ export interface SkinUnlockDef {
 export const SKIN_UNLOCKS: readonly SkinUnlockDef[] = [
   { personalityId: "maid", skinId: "cyber", unlockAt: 5, label: "Neon Cyber", src: "/personalities/maidchain-herocyber.png" },
   { personalityId: "maid", skinId: "mecha", unlockAt: 10, label: "Mecha", src: "/personalities/maidchain-herorobot.png" },
-  { personalityId: "maid", skinId: "classic", unlockAt: 15, label: "Classic", src: "/personalities/maidchan-hero.png" },
-  { personalityId: "maid", skinId: "manga", unlockAt: 20, label: "Manga", src: "/personalities/maidchain-herocartoon.png" },
+  { personalityId: "maid", skinId: "manga", unlockAt: 15, label: "Manga", src: "/personalities/maidchain-herocartoon.png" },
+  { personalityId: "dm", skinId: "cyber", unlockAt: 5, label: "Neon Cyber", src: "/personalities/dedmaster-herocyber.png" },
+  { personalityId: "dm", skinId: "classic", unlockAt: 15, label: "Classic", src: "/personalities/dedmaster-hero.png" },
 ] as const;
 
 export function checkSkinUnlock(
