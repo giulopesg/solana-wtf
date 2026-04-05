@@ -1,15 +1,15 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import Link from "next/link";
 import CyberNav from "@/components/cyber-nav";
 import CyberFooter from "@/components/cyber-footer";
 import DifficultySelector from "@/components/difficulty-selector";
 import type { GlossaryTerm } from "@/lib/glossary-client";
 import { CATEGORY_LABELS } from "@/lib/glossary-client";
-import { recordGameResult } from "@/lib/unlocks";
+import { useProgress } from "@/lib/progress-context";
 import type { Difficulty } from "@/lib/difficulty";
 import { SPEEDRUN_CONFIG } from "@/lib/difficulty";
+import GameResultsOverlay from "@/components/game-results-overlay";
 
 type GameState = "idle" | "playing" | "finished";
 
@@ -50,6 +50,7 @@ function generateQuestions(terms: GlossaryTerm[], count: number, distractorCount
 const OPTION_LABELS = ["A", "B", "C", "D", "E"];
 
 export default function SpeedRunGame() {
+  const { recordGameResult, progress } = useProgress();
   const [terms, setTerms] = useState<GlossaryTerm[]>([]);
   const [gameState, setGameState] = useState<GameState>("idle");
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
@@ -64,6 +65,8 @@ export default function SpeedRunGame() {
   const [results, setResults] = useState<
     { term: string; correct: boolean; answer: string }[]
   >([]);
+  const [previousBest, setPreviousBest] = useState<number | undefined>(undefined);
+  const [showResults, setShowResults] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval>>(null);
 
   const config = SPEEDRUN_CONFIG[difficulty];
@@ -76,6 +79,7 @@ export default function SpeedRunGame() {
 
   const startGame = useCallback(() => {
     if (terms.length < config.optionCount) return;
+    setPreviousBest(progress.bestScores["speedrun"]);
     const qs = generateQuestions(terms, 50, config.optionCount - 1);
     setQuestions(qs);
     setCurrentQ(0);
@@ -86,8 +90,9 @@ export default function SpeedRunGame() {
     setStreak(0);
     setBestStreak(0);
     setResults([]);
+    setShowResults(false);
     setGameState("playing");
-  }, [terms, config]);
+  }, [terms, config, progress.bestScores]);
 
   // Timer
   useEffect(() => {
@@ -152,7 +157,11 @@ export default function SpeedRunGame() {
     if (gameState === "finished" && score > 0) {
       recordGameResult("speedrun", score);
     }
-  }, [gameState, score]);
+    if (gameState === "finished") {
+      const t = setTimeout(() => setShowResults(true), 300);
+      return () => clearTimeout(t);
+    }
+  }, [gameState, score, recordGameResult]);
 
   const timerColor =
     timeLeft > config.timer * 0.5
@@ -310,63 +319,16 @@ export default function SpeedRunGame() {
           </div>
         )}
 
-        {/* FINISHED */}
-        {gameState === "finished" && (
-          <div className="text-center">
-            <div className="text-6xl mb-4">
-              {score >= 15 ? "\uD83C\uDFC6" : score >= 10 ? "\uD83D\uDD25" : score >= 5 ? "\uD83D\uDC4D" : "\uD83D\uDCAA"}
-            </div>
-            <h2 className="text-3xl font-bold mb-2">
-              <span className="gradient-text">{score} correct</span>
-            </h2>
-            <p className="text-text-secondary mb-1">
-              out of {results.length} questions in {config.timer} seconds
-            </p>
-            {bestStreak > 1 && (
-              <p className="text-sol-magenta text-sm mb-6">
-                Best streak: {bestStreak}x
-              </p>
-            )}
-
-            {/* Results breakdown */}
-            <div className="glow-card p-5 mb-8 text-left max-h-60 overflow-y-auto">
-              {results.map((r, i) => (
-                <div
-                  key={i}
-                  className="flex items-center gap-3 py-2 border-b border-border last:border-0"
-                >
-                  <span className="text-sm">{r.correct ? "\u2705" : "\u274C"}</span>
-                  <span className="text-text-primary text-sm flex-1">
-                    {r.term}
-                  </span>
-                  {!r.correct && (
-                    <span className="text-text-muted text-xs">
-                      you said: {r.answer}
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <div className="flex gap-4 justify-center">
-              <button
-                onClick={() => setGameState("idle")}
-                className="neon-btn text-sm py-2.5 px-8"
-              >
-                Play Again
-              </button>
-              <Link
-                href="/games"
-                className="px-8 py-2.5 border border-border text-text-secondary text-sm hover:text-[var(--cyber-cyan)] hover:border-border-hover transition-all"
-                style={{
-                  clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
-                }}
-              >
-                Other Games
-              </Link>
-            </div>
-          </div>
-        )}
+        {/* FINISHED — overlay handles the results screen */}
+        <GameResultsOverlay
+          gameId="speedrun"
+          score={score}
+          previousBest={previousBest}
+          isOpen={showResults}
+          onPlayAgain={() => { setShowResults(false); setGameState("idle"); }}
+          totalQuestions={results.length}
+          bestStreak={bestStreak}
+        />
       </div>
 
       <CyberFooter />

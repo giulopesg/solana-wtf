@@ -3,7 +3,8 @@
 import { useState, useCallback, useEffect, use } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { getProgress, getUnlockRequirement } from "@/lib/unlocks";
+import { useProgress } from "@/lib/progress-context";
+import { getUnlockRequirement } from "@/lib/unlocks";
 import CyberNav from "@/components/cyber-nav";
 import CyberFooter from "@/components/cyber-footer";
 /* ------------------------------------------------------------------ */
@@ -258,28 +259,27 @@ export default function DecoderPage({
       ? params.personality
       : "maid";
 
+  const { progress, isPersonalityUnlocked, recordDecode } = useProgress();
+  const unlockedIds = progress.unlockedPersonalities;
+
   const [inputText, setInputText] = useState(initialTerm);
   const [selectedPersonality, setSelectedPersonality] = useState("maid");
   const [result, setResult] = useState<DecodeResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [unlockedIds, setUnlockedIds] = useState<string[]>(["maid", "dm"]);
   const [lockedModal, setLockedModal] = useState<typeof PERSONALITIES[number] | null>(null);
   const [unlockLoaded, setUnlockLoaded] = useState(false);
 
   useEffect(() => {
-    const progress = getProgress();
-    const unlocked = progress.unlockedPersonalities;
-    setUnlockedIds(unlocked);
     // Only use the URL personality if it's actually unlocked
     const requestedPersonality = PERSONALITIES.find((p) => p.id === initialPersonality)
       ? initialPersonality
       : "maid";
     setSelectedPersonality(
-      unlocked.includes(requestedPersonality) ? requestedPersonality : "maid"
+      isPersonalityUnlocked(requestedPersonality) ? requestedPersonality : "maid"
     );
     setUnlockLoaded(true);
-  }, [initialPersonality]);
+  }, [initialPersonality, isPersonalityUnlocked]);
 
   const activePersonality = PERSONALITIES.find(
     (p) => p.id === selectedPersonality
@@ -320,6 +320,7 @@ export default function DecoderPage({
 
       const data: DecodeResult = await res.json();
       setResult(data);
+      recordDecode(selectedPersonality);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Something went wrong."
@@ -327,7 +328,7 @@ export default function DecoderPage({
     } finally {
       setIsLoading(false);
     }
-  }, [inputText, selectedPersonality]);
+  }, [inputText, selectedPersonality, recordDecode]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {

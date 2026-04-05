@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import Link from "next/link";
 import CyberNav from "@/components/cyber-nav";
 import CyberFooter from "@/components/cyber-footer";
 import DifficultySelector from "@/components/difficulty-selector";
 import type { GlossaryTerm } from "@/lib/glossary-client";
-import { recordGameResult } from "@/lib/unlocks";
+import { useProgress } from "@/lib/progress-context";
 import type { Difficulty } from "@/lib/difficulty";
 import { CONNECTIONS_CONFIG } from "@/lib/difficulty";
+import GameResultsOverlay from "@/components/game-results-overlay";
 
 interface Group {
   category: string;
@@ -66,6 +66,7 @@ function buildGroups(terms: GlossaryTerm[], groupCount: number): Group[] {
 type GameState = "idle" | "playing" | "finished";
 
 export default function ConnectionsGame() {
+  const { recordGameResult, progress } = useProgress();
   const [groups, setGroups] = useState<Group[]>([]);
   const [board, setBoard] = useState<GlossaryTerm[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -75,6 +76,8 @@ export default function ConnectionsGame() {
   const [shakeWrong, setShakeWrong] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
   const [terms, setTerms] = useState<GlossaryTerm[]>([]);
+  const [previousBest, setPreviousBest] = useState<number | undefined>(undefined);
+  const [showResults, setShowResults] = useState(false);
 
   const config = CONNECTIONS_CONFIG[difficulty];
 
@@ -86,20 +89,24 @@ export default function ConnectionsGame() {
 
   const startGame = () => {
     if (terms.length < config.groupCount * 4) return;
+    setPreviousBest(progress.bestScores["connections"]);
     const g = buildGroups(terms, config.groupCount);
     setGroups(g);
     setBoard(g.flatMap((gr) => gr.terms).sort(() => Math.random() - 0.5));
     setSelected(new Set());
     setSolvedGroups([]);
     setMistakes(0);
+    setShowResults(false);
     setGameState("playing");
   };
 
   useEffect(() => {
     if (gameState === "finished") {
       recordGameResult("connections", solvedGroups.length);
+      const t = setTimeout(() => setShowResults(true), 300);
+      return () => clearTimeout(t);
     }
-  }, [gameState, solvedGroups.length]);
+  }, [gameState, solvedGroups.length, recordGameResult]);
 
   const toggleSelect = (termId: string) => {
     if (gameState !== "playing") return;
@@ -293,60 +300,19 @@ export default function ConnectionsGame() {
           </>
         )}
 
-        {/* Finished */}
-        {gameState === "finished" && (
-          <div className="text-center mt-8">
-            <div className="text-4xl mb-3">
-              {solvedGroups.length === config.groupCount ? "\uD83C\uDF89" : "\uD83D\uDE24"}
-            </div>
-            <h3 className="text-xl font-bold mb-2">
-              {solvedGroups.length === config.groupCount ? (
-                <span className="text-sol-green">All groups found!</span>
-              ) : (
-                <span className="text-text-secondary">
-                  {solvedGroups.length}/{config.groupCount} groups found
-                </span>
-              )}
-            </h3>
-
-            {/* Show unsolved groups */}
-            {groups
-              .filter((g) => !solvedGroups.find((s) => s.category === g.category))
-              .map((g) => (
-                <div
-                  key={g.category}
-                  className="p-4 mb-2 text-center"
-                  style={{
-                    background: "var(--surface-1)",
-                    border: "1px solid var(--border)",
-                    clipPath: "polygon(8px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px), 0% 8px)",
-                  }}
-                >
-                  <div className="font-bold text-sm mb-1 text-text-muted">
-                    {g.label}
-                  </div>
-                  <div className="text-text-muted text-xs">
-                    {g.terms.map((t) => t.term).join(" \u00B7 ")}
-                  </div>
-                </div>
-              ))}
-
-            <div className="flex gap-4 justify-center mt-6">
-              <button onClick={newGame} className="neon-btn text-sm py-2.5 px-8">
-                New Game
-              </button>
-              <Link
-                href="/games"
-                className="px-8 py-2.5 border border-border text-text-secondary text-sm hover:text-[var(--cyber-cyan)] hover:border-border-hover transition-all"
-                style={{
-                  clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
-                }}
-              >
-                Other Games
-              </Link>
-            </div>
-          </div>
-        )}
+        <GameResultsOverlay
+          gameId="connections"
+          score={solvedGroups.length}
+          previousBest={previousBest}
+          isOpen={showResults}
+          onPlayAgain={() => { setShowResults(false); newGame(); }}
+          solvedGroups={solvedGroups.length}
+          totalGroups={config.groupCount}
+          mistakes={mistakes}
+          unsolvedGroups={groups
+            .filter((g) => !solvedGroups.find((s) => s.category === g.category))
+            .map((g) => ({ label: g.label, terms: g.terms.map((t) => t.term) }))}
+        />
       </div>
 
       <style jsx>{`

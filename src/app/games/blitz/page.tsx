@@ -1,15 +1,15 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
 import CyberNav from "@/components/cyber-nav";
 import CyberFooter from "@/components/cyber-footer";
 import DifficultySelector from "@/components/difficulty-selector";
 import type { GlossaryTerm } from "@/lib/glossary-client";
 import { CATEGORY_LABELS } from "@/lib/glossary-client";
-import { recordGameResult } from "@/lib/unlocks";
+import { useProgress } from "@/lib/progress-context";
 import type { Difficulty } from "@/lib/difficulty";
 import { BLITZ_CONFIG } from "@/lib/difficulty";
+import GameResultsOverlay from "@/components/game-results-overlay";
 
 function shuffleArray<T>(arr: T[]): T[] {
   const shuffled = [...arr];
@@ -38,6 +38,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 
 export default function CategoryBlitz() {
+  const { recordGameResult, progress } = useProgress();
   const [terms, setTerms] = useState<GlossaryTerm[]>([]);
   const [queue, setQueue] = useState<GlossaryTerm[]>([]);
   const [current, setCurrent] = useState(0);
@@ -48,6 +49,8 @@ export default function CategoryBlitz() {
   const [gameState, setGameState] = useState<"idle" | "playing" | "finished">("idle");
   const [flash, setFlash] = useState<string | null>(null);
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
+  const [previousBest, setPreviousBest] = useState<number | undefined>(undefined);
+  const [showResults, setShowResults] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval>>(null);
 
   const config = BLITZ_CONFIG[difficulty];
@@ -67,12 +70,14 @@ export default function CategoryBlitz() {
   };
 
   const startGame = () => {
+    setPreviousBest(progress.bestScores["blitz"]);
     const shuffled = shuffleArray(terms);
     setQueue(shuffled);
     setCurrent(0);
     setScore(0);
     setMistakes(0);
     setTimeLeft(config.timer);
+    setShowResults(false);
     setGameState("playing");
     generateOptions(shuffled, 0, config.optionCount);
   };
@@ -120,7 +125,11 @@ export default function CategoryBlitz() {
     if (gameState === "finished" && score > 0) {
       recordGameResult("blitz", score);
     }
-  }, [gameState, score]);
+    if (gameState === "finished") {
+      const t = setTimeout(() => setShowResults(true), 300);
+      return () => clearTimeout(t);
+    }
+  }, [gameState, score, recordGameResult]);
 
   const timerColor = timeLeft > config.timer * 0.44 ? "var(--sol-green)" : timeLeft > config.timer * 0.22 ? "#FFB800" : "#FF4D4D";
 
@@ -217,32 +226,15 @@ export default function CategoryBlitz() {
           </div>
         )}
 
-        {gameState === "finished" && (
-          <div className="text-center">
-            <div className="text-6xl mb-4">
-              {score >= 20 ? "\uD83C\uDFC6" : score >= 10 ? "\uD83D\uDD25" : "\uD83D\uDCAA"}
-            </div>
-            <h2 className="text-3xl font-bold mb-2">
-              <span className="gradient-text">{score} correct</span>
-            </h2>
-            <p className="text-text-secondary mb-1">{mistakes} mistakes</p>
-            <p className="text-text-muted text-sm mb-8">
-              Accuracy: {score + mistakes > 0 ? Math.round((score / (score + mistakes)) * 100) : 0}%
-            </p>
-            <div className="flex gap-4 justify-center">
-              <button onClick={() => setGameState("idle")} className="neon-btn text-sm py-2.5 px-8">Play Again</button>
-              <Link
-                href="/games"
-                className="px-8 py-2.5 border border-border text-text-secondary text-sm hover:text-[var(--cyber-cyan)] hover:border-border-hover transition-all"
-                style={{
-                  clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
-                }}
-              >
-                Other Games
-              </Link>
-            </div>
-          </div>
-        )}
+        <GameResultsOverlay
+          gameId="blitz"
+          score={score}
+          previousBest={previousBest}
+          isOpen={showResults}
+          onPlayAgain={() => { setShowResults(false); setGameState("idle"); }}
+          mistakes={mistakes}
+          accuracy={score + mistakes > 0 ? Math.round((score / (score + mistakes)) * 100) : 0}
+        />
       </div>
 
       <CyberFooter />

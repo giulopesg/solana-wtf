@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Fira_Code, Orbitron, Rajdhani } from "next/font/google";
 import "./globals.css";
 import CursorGlow from "@/components/cursor-glow";
+import Providers from "@/components/providers";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -58,7 +59,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <CursorGlow />
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
+import AuthButton from "@/components/auth-button";
 
 /* ------------------------------------------------------------------ */
 /*  Language toggle                                                     */
@@ -282,7 +283,7 @@ export default function CyberNav({ active, backTo }: CyberNavProps) {
           </span>
         </Link>
 
-        {/* Desktop: nav links + lang */}
+        {/* Desktop: nav links + lang + auth */}
         <div className="hidden md:flex" style={{ alignItems: "center", gap: 6 }}>
           {langToggle}
           <div style={{ marginLeft: 8, display: "flex", alignItems: "center", gap: 4 }}>
@@ -304,6 +305,9 @@ export default function CyberNav({ active, backTo }: CyberNavProps) {
             ) : (
               navLinks
             )}
+          </div>
+          <div style={{ marginLeft: 8 }}>
+            <AuthButton />
           </div>
         </div>
 

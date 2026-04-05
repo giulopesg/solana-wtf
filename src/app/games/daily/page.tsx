@@ -1,15 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import CyberNav from "@/components/cyber-nav";
 import CyberFooter from "@/components/cyber-footer";
 import DifficultySelector from "@/components/difficulty-selector";
 import type { GlossaryTerm } from "@/lib/glossary-client";
 import { CATEGORY_LABELS } from "@/lib/glossary-client";
-import { recordGameResult } from "@/lib/unlocks";
+import { useProgress } from "@/lib/progress-context";
 import type { Difficulty } from "@/lib/difficulty";
 import { DAILY_CONFIG } from "@/lib/difficulty";
+import GameResultsOverlay from "@/components/game-results-overlay";
 
 type CensorMode = "light" | "normal" | "aggressive";
 
@@ -54,6 +54,7 @@ function getDailyIndex(totalTerms: number): number {
 }
 
 export default function WTFDaily() {
+  const { recordGameResult } = useProgress();
   const [allTerms, setAllTerms] = useState<GlossaryTerm[]>([]);
   const [dailyTerm, setDailyTerm] = useState<GlossaryTerm | null>(null);
   const [guess, setGuess] = useState("");
@@ -63,6 +64,7 @@ export default function WTFDaily() {
   const [suggestions, setSuggestions] = useState<GlossaryTerm[]>([]);
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
   const [gameState, setGameState] = useState<"idle" | "playing">("idle");
+  const [showResults, setShowResults] = useState(false);
 
   const config = DAILY_CONFIG[difficulty];
 
@@ -78,9 +80,13 @@ export default function WTFDaily() {
 
   useEffect(() => {
     if (solved) {
-      recordGameResult("daily", 1);
+      const today = new Date();
+      const dailyDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+      recordGameResult("daily", 1, dailyDate);
+      const t = setTimeout(() => setShowResults(true), 300);
+      return () => clearTimeout(t);
     }
-  }, [solved]);
+  }, [solved, recordGameResult]);
 
   const startGame = () => {
     setGameState("playing");
@@ -293,42 +299,17 @@ export default function WTFDaily() {
                 )}
               </>
             ) : (
-              /* SOLVED */
-              <div className="text-center">
-                <div className="glow-card p-6 mb-6 neon-border-green">
-                  <div className="text-4xl mb-3">&#127881;</div>
-                  <h3 className="text-xl font-bold text-sol-green mb-2">
-                    {dailyTerm.term}
-                  </h3>
-                  <p className="text-text-secondary text-sm leading-relaxed mb-3">
-                    {dailyTerm.definition}
-                  </p>
-                  <div className="flex items-center justify-center gap-3 text-xs">
-                    <span className="category-pill" style={{ borderColor: "var(--sol-purple)", color: "var(--sol-purple)" }}>
-                      {CATEGORY_LABELS[dailyTerm.category] || dailyTerm.category}
-                    </span>
-                    <span className="text-text-muted">
-                      Solved in {attempts.length} attempt{attempts.length !== 1 ? "s" : ""}
-                      {hintLevel > 0 ? ` with ${hintLevel} hint${hintLevel !== 1 ? "s" : ""}` : " with no hints!"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex gap-4 justify-center">
-                  <Link href={`/glossary/${dailyTerm.id}`} className="neon-btn text-sm py-2.5 px-6">
-                    Learn more about this term
-                  </Link>
-                  <Link
-                    href="/games"
-                    className="px-6 py-2.5 border border-border text-text-secondary text-sm hover:text-[var(--cyber-cyan)] hover:border-border-hover transition-all"
-                    style={{
-                      clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
-                    }}
-                  >
-                    Other Games
-                  </Link>
-                </div>
-              </div>
+              /* SOLVED — overlay handles the celebration */
+              <GameResultsOverlay
+                gameId="daily"
+                score={1}
+                isOpen={showResults}
+                onPlayAgain={() => {}}
+                dailyAttempts={attempts.length}
+                dailyHints={hintLevel}
+                dailyTermName={dailyTerm.term}
+                dailyTermId={dailyTerm.id}
+              />
             )}
           </>
         )}

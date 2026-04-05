@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useRef, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
-import { getProgress, getUnlockRequirement } from "@/lib/unlocks";
+import { useProgress } from "@/lib/progress-context";
+import { getUnlockRequirement, getUnlockProgress } from "@/lib/unlocks";
+import { PERSONALITIES as PERSONALITY_META } from "@/lib/personalities";
 
 /* ─── i18n ────────────────────────────────────────────────────── */
 
@@ -271,8 +273,6 @@ function HudCorner({ position, color = "#00FFFF" }: { position: "tl" | "tr" | "b
 
 /* ─── Helpers for useSyncExternalStore ──────────────────────── */
 
-const DEFAULT_UNLOCKED = ["maid", "dm"];
-
 function subscribeLocale(callback: () => void) {
   window.addEventListener("locale-change", callback);
   return () => window.removeEventListener("locale-change", callback);
@@ -297,17 +297,10 @@ interface HeroSectionProps {
 export default function HeroSection({ totalTerms = 0, totalCategories = 0 }: HeroSectionProps) {
   const router = useRouter();
   const [text, setText] = useState("");
+  const { progress } = useProgress();
+  const unlockedIds = progress.unlockedPersonalities;
   const [personality, setPersonality] = useState("maid");
   const [skinIdx, setSkinIdx] = useState(0);
-  const unlockedRef = useRef<string[] | null>(null);
-  const unlockedIds = useSyncExternalStore(
-    () => () => {},
-    () => {
-      if (!unlockedRef.current) unlockedRef.current = getProgress().unlockedPersonalities;
-      return unlockedRef.current;
-    },
-    () => DEFAULT_UNLOCKED
-  );
   const [lockedModal, setLockedModal] = useState<Personality | null>(null);
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
   const [decodeHovered, setDecodeHovered] = useState(false);
@@ -923,14 +916,74 @@ export default function HeroSection({ totalTerms = 0, totalCategories = 0 }: Her
                 }}
               >
                 <div
-                  className="text-text-muted uppercase tracking-wider mb-2"
+                  className="text-text-muted uppercase tracking-wider mb-3"
                   style={{ fontFamily: "var(--font-fira-code)", fontSize: 9, letterSpacing: "0.1em" }}
                 >
                   HOW_TO_UNLOCK
                 </div>
-                <p className="text-text-secondary text-sm" style={{ fontFamily: "var(--font-fira-code)" }}>
-                  {getUnlockRequirement(lockedModal.id)}
-                </p>
+                {(() => {
+                  const unlockInfo = getUnlockProgress(progress).find((p) => p.id === lockedModal.id);
+                  const meta = PERSONALITY_META.find((p) => p.id === lockedModal.id);
+                  if (!unlockInfo || !meta) {
+                    return (
+                      <p className="text-text-secondary text-sm" style={{ fontFamily: "var(--font-fira-code)" }}>
+                        {getUnlockRequirement(lockedModal.id)}
+                      </p>
+                    );
+                  }
+                  return (
+                    <div className="space-y-3">
+                      {unlockInfo.paths.map((path) => {
+                        const pct = Math.min((path.current / path.required) * 100, 100);
+                        return (
+                          <div key={path.gameId}>
+                            <div className="flex items-center justify-between mb-1">
+                              <span
+                                className="text-text-secondary text-xs"
+                                style={{ fontFamily: "var(--font-fira-code)" }}
+                              >
+                                {path.label}
+                              </span>
+                              <span
+                                className="text-xs"
+                                style={{
+                                  fontFamily: "var(--font-fira-code)",
+                                  color: path.met ? meta.color : "var(--text-muted)",
+                                }}
+                              >
+                                {path.current}/{path.required}
+                              </span>
+                            </div>
+                            <div
+                              className="w-full h-1.5 overflow-hidden"
+                              style={{
+                                background: "var(--surface-3)",
+                                clipPath: CHAMFER_4,
+                              }}
+                            >
+                              <div
+                                className="h-full transition-all duration-500"
+                                style={{
+                                  width: `${pct}%`,
+                                  background: path.met
+                                    ? meta.color
+                                    : `linear-gradient(90deg, ${meta.color}80, ${meta.color})`,
+                                  boxShadow: path.met ? `0 0 8px ${meta.shadow}` : "none",
+                                }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                      <p
+                        className="text-text-muted text-[10px] text-center pt-1"
+                        style={{ fontFamily: "var(--font-fira-code)" }}
+                      >
+                        Complete ANY path to unlock
+                      </p>
+                    </div>
+                  );
+                })()}
               </div>
 
               <Link
