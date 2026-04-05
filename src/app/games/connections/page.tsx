@@ -4,8 +4,11 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import CyberNav from "@/components/cyber-nav";
 import CyberFooter from "@/components/cyber-footer";
+import DifficultySelector from "@/components/difficulty-selector";
 import type { GlossaryTerm } from "@/lib/glossary-client";
 import { recordGameResult } from "@/lib/unlocks";
+import type { Difficulty } from "@/lib/difficulty";
+import { CONNECTIONS_CONFIG } from "@/lib/difficulty";
 
 interface Group {
   category: string;
@@ -14,16 +17,16 @@ interface Group {
   terms: GlossaryTerm[];
 }
 
-const GROUP_COLORS = ["#9945FF", "#14F195", "#03E1FF", "#DC1FFF"];
+const GROUP_COLORS = ["#9945FF", "#14F195", "#03E1FF", "#DC1FFF", "#FFB800"];
 const GROUP_BORDERS = [
   "neon-border-purple",
   "neon-border-green",
   "neon-border-blue",
   "neon-border-magenta",
+  "neon-border-yellow",
 ];
 
-function buildGroups(terms: GlossaryTerm[]): Group[] {
-  // Group terms by category, pick 4 categories with enough terms
+function buildGroups(terms: GlossaryTerm[], groupCount: number): Group[] {
   const byCat: Record<string, GlossaryTerm[]> = {};
   for (const t of terms) {
     if (!byCat[t.category]) byCat[t.category] = [];
@@ -33,7 +36,7 @@ function buildGroups(terms: GlossaryTerm[]): Group[] {
   const validCats = Object.entries(byCat)
     .filter(([, arr]) => arr.length >= 4)
     .sort(() => Math.random() - 0.5)
-    .slice(0, 4);
+    .slice(0, groupCount);
 
   const categoryLabels: Record<string, string> = {
     "ai-ml": "AI & ML",
@@ -60,7 +63,7 @@ function buildGroups(terms: GlossaryTerm[]): Group[] {
   }));
 }
 
-type GameState = "playing" | "finished";
+type GameState = "idle" | "playing" | "finished";
 
 export default function ConnectionsGame() {
   const [groups, setGroups] = useState<Group[]>([]);
@@ -68,20 +71,29 @@ export default function ConnectionsGame() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [solvedGroups, setSolvedGroups] = useState<Group[]>([]);
   const [mistakes, setMistakes] = useState(0);
-  const [gameState, setGameState] = useState<GameState>("playing");
+  const [gameState, setGameState] = useState<GameState>("idle");
   const [shakeWrong, setShakeWrong] = useState(false);
-  const maxMistakes = 4;
+  const [difficulty, setDifficulty] = useState<Difficulty>("normal");
+  const [terms, setTerms] = useState<GlossaryTerm[]>([]);
+
+  const config = CONNECTIONS_CONFIG[difficulty];
 
   useEffect(() => {
     fetch("/api/games/terms?count=80")
       .then((r) => r.json())
-      .then((terms: GlossaryTerm[]) => {
-        const g = buildGroups(terms);
-        setGroups(g);
-        const allTerms = g.flatMap((gr) => gr.terms);
-        setBoard(allTerms.sort(() => Math.random() - 0.5));
-      });
+      .then(setTerms);
   }, []);
+
+  const startGame = () => {
+    if (terms.length < config.groupCount * 4) return;
+    const g = buildGroups(terms, config.groupCount);
+    setGroups(g);
+    setBoard(g.flatMap((gr) => gr.terms).sort(() => Math.random() - 0.5));
+    setSelected(new Set());
+    setSolvedGroups([]);
+    setMistakes(0);
+    setGameState("playing");
+  };
 
   useEffect(() => {
     if (gameState === "finished") {
@@ -90,7 +102,7 @@ export default function ConnectionsGame() {
   }, [gameState, solvedGroups.length]);
 
   const toggleSelect = (termId: string) => {
-    if (gameState === "finished") return;
+    if (gameState !== "playing") return;
     const next = new Set(selected);
     if (next.has(termId)) {
       next.delete(termId);
@@ -102,13 +114,13 @@ export default function ConnectionsGame() {
 
   const checkSolved = useCallback(
     (newSolved: Group[]) => {
-      if (newSolved.length === 4) {
+      if (newSolved.length === config.groupCount) {
         setGameState("finished");
-      } else if (mistakes >= maxMistakes) {
+      } else if (mistakes >= config.maxMistakes) {
         setGameState("finished");
       }
     },
-    [mistakes]
+    [mistakes, config]
   );
 
   const submitGuess = () => {
@@ -116,7 +128,6 @@ export default function ConnectionsGame() {
 
     const selectedIds = Array.from(selected);
 
-    // Check if all 4 belong to the same group
     const matchingGroup = groups.find((g) => {
       const groupIds = g.terms.map((t) => t.id);
       return selectedIds.every((id) => groupIds.includes(id));
@@ -131,7 +142,7 @@ export default function ConnectionsGame() {
     } else {
       setMistakes((m) => {
         const newM = m + 1;
-        if (newM >= maxMistakes) setGameState("finished");
+        if (newM >= config.maxMistakes) setGameState("finished");
         return newM;
       });
       setShakeWrong(true);
@@ -145,112 +156,140 @@ export default function ConnectionsGame() {
   const newGame = () => {
     fetch("/api/games/terms?count=80")
       .then((r) => r.json())
-      .then((terms: GlossaryTerm[]) => {
-        const g = buildGroups(terms);
-        setGroups(g);
-        setBoard(g.flatMap((gr) => gr.terms).sort(() => Math.random() - 0.5));
-        setSelected(new Set());
-        setSolvedGroups([]);
-        setMistakes(0);
-        setGameState("playing");
+      .then((freshTerms: GlossaryTerm[]) => {
+        setTerms(freshTerms);
+        setGameState("idle");
       });
   };
+
+  const totalTerms = config.groupCount * 4;
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "var(--bg-0)" }}>
       <CyberNav backTo={{ href: "/games", label: "Games" }} />
 
       <div className="flex-1 max-w-2xl mx-auto px-4 sm:px-8 py-8 sm:py-12 w-full">
-        <div className="text-center mb-8">
-          <div className="text-5xl mb-4">&#128279;</div>
-          <h1 className="text-3xl font-bold mb-2">
-            <span className="gradient-text">Connections</span>
-          </h1>
-          <p className="text-text-muted text-sm">
-            Group 16 terms into 4 groups of 4 by category.
-          </p>
-        </div>
+        {/* IDLE */}
+        {gameState === "idle" && (
+          <div className="text-center">
+            <div className="text-5xl mb-4">&#128279;</div>
+            <h1 className="text-3xl font-bold mb-2">
+              <span className="gradient-text">Connections</span>
+            </h1>
+            <p className="text-text-muted text-sm mb-6">
+              Group {totalTerms} terms into {config.groupCount} groups of 4 by category.
+            </p>
 
-        {/* Mistakes */}
-        <div className="flex items-center justify-center gap-2 mb-6">
-          <span className="text-text-muted text-xs">Mistakes:</span>
-          {Array.from({ length: maxMistakes }).map((_, i) => (
-            <div
-              key={i}
-              className="w-3 h-3"
-              style={{
-                background: i < mistakes ? "#FF4D4D" : "var(--surface-3)",
-                boxShadow: i < mistakes ? "0 0 8px rgba(255,77,77,0.4)" : "none",
-                clipPath: "polygon(2px 0%, calc(100% - 2px) 0%, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0% calc(100% - 2px), 0% 2px)",
-              }}
-            />
-          ))}
-        </div>
+            <DifficultySelector value={difficulty} onChange={setDifficulty} />
 
-        {/* Solved groups */}
-        {solvedGroups.map((g, gi) => (
-          <div
-            key={g.category}
-            className={`${GROUP_BORDERS[gi]} p-4 mb-3 text-center`}
-            style={{ background: `${g.color}10`, clipPath: "polygon(8px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px), 0% 8px)" }}
-          >
-            <div className="font-bold text-sm mb-1" style={{ color: g.color }}>
-              {g.label}
-            </div>
-            <div className="text-text-secondary text-xs">
-              {g.terms.map((t) => t.term).join(" \u00B7 ")}
-            </div>
-          </div>
-        ))}
-
-        {/* Board */}
-        {board.length > 0 && gameState === "playing" && (
-          <>
-            <div
-              className={`grid grid-cols-4 gap-2 mb-6 ${shakeWrong ? "animate-[shake_0.3s_ease-in-out]" : ""}`}
+            <button
+              onClick={startGame}
+              className="neon-btn text-base py-3 px-10"
+              disabled={terms.length < config.groupCount * 4}
             >
-              {board.map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() => toggleSelect(t.id)}
-                  className="p-3 text-center text-xs font-medium transition-all duration-200"
+              {terms.length < config.groupCount * 4 ? "Loading terms..." : "Start"}
+            </button>
+          </div>
+        )}
+
+        {/* PLAYING */}
+        {gameState === "playing" && (
+          <>
+            <div className="text-center mb-6">
+              <div className="text-5xl mb-4">&#128279;</div>
+              <h1 className="text-3xl font-bold mb-2">
+                <span className="gradient-text">Connections</span>
+              </h1>
+              <p className="text-text-muted text-sm">
+                Group {totalTerms} terms into {config.groupCount} groups of 4 by category.
+              </p>
+            </div>
+
+            {/* Mistakes */}
+            <div className="flex items-center justify-center gap-2 mb-6">
+              <span className="text-text-muted text-xs">Mistakes:</span>
+              {Array.from({ length: config.maxMistakes }).map((_, i) => (
+                <div
+                  key={i}
+                  className="w-3 h-3"
                   style={{
-                    background: selected.has(t.id)
-                      ? "rgba(153,69,255,0.2)"
-                      : "var(--surface-1)",
-                    border: `1px solid ${selected.has(t.id) ? "var(--sol-purple)" : "var(--border)"}`,
-                    color: selected.has(t.id)
-                      ? "var(--sol-purple)"
-                      : "var(--text-primary)",
-                    transform: selected.has(t.id) ? "scale(0.96)" : "scale(1)",
-                    clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
+                    background: i < mistakes ? "#FF4D4D" : "var(--surface-3)",
+                    boxShadow: i < mistakes ? "0 0 8px rgba(255,77,77,0.4)" : "none",
+                    clipPath: "polygon(2px 0%, calc(100% - 2px) 0%, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0% calc(100% - 2px), 0% 2px)",
                   }}
-                >
-                  {t.term.length > 20
-                    ? t.term.slice(0, 18) + "\u2026"
-                    : t.term}
-                </button>
+                />
               ))}
             </div>
 
-            <div className="flex justify-center gap-3">
-              <button
-                onClick={() => setSelected(new Set())}
-                className="px-6 py-2 border border-border text-text-secondary text-sm hover:text-text-primary transition-colors"
-                style={{
-                  clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
-                }}
-              >
-                Deselect All
-              </button>
-              <button
-                onClick={submitGuess}
-                disabled={selected.size !== 4}
-                className="neon-btn text-sm py-2 px-8 disabled:opacity-30 disabled:cursor-not-allowed"
-              >
-                Submit ({selected.size}/4)
-              </button>
-            </div>
+            {/* Solved groups */}
+            {solvedGroups.map((g) => {
+              const gi = groups.indexOf(g);
+              return (
+                <div
+                  key={g.category}
+                  className={`${GROUP_BORDERS[gi]} p-4 mb-3 text-center`}
+                  style={{ background: `${g.color}10`, clipPath: "polygon(8px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px), 0% 8px)" }}
+                >
+                  <div className="font-bold text-sm mb-1" style={{ color: g.color }}>
+                    {g.label}
+                  </div>
+                  <div className="text-text-secondary text-xs">
+                    {g.terms.map((t) => t.term).join(" \u00B7 ")}
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Board */}
+            {board.length > 0 && (
+              <>
+                <div
+                  className={`grid grid-cols-4 gap-2 mb-6 ${shakeWrong ? "animate-[shake_0.3s_ease-in-out]" : ""}`}
+                >
+                  {board.map((t) => (
+                    <button
+                      key={t.id}
+                      onClick={() => toggleSelect(t.id)}
+                      className="p-3 text-center text-xs font-medium transition-all duration-200"
+                      style={{
+                        background: selected.has(t.id)
+                          ? "rgba(153,69,255,0.2)"
+                          : "var(--surface-1)",
+                        border: `1px solid ${selected.has(t.id) ? "var(--sol-purple)" : "var(--border)"}`,
+                        color: selected.has(t.id)
+                          ? "var(--sol-purple)"
+                          : "var(--text-primary)",
+                        transform: selected.has(t.id) ? "scale(0.96)" : "scale(1)",
+                        clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
+                      }}
+                    >
+                      {t.term.length > 20
+                        ? t.term.slice(0, 18) + "\u2026"
+                        : t.term}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex justify-center gap-3">
+                  <button
+                    onClick={() => setSelected(new Set())}
+                    className="px-6 py-2 border border-border text-text-secondary text-sm hover:text-text-primary transition-colors"
+                    style={{
+                      clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
+                    }}
+                  >
+                    Deselect All
+                  </button>
+                  <button
+                    onClick={submitGuess}
+                    disabled={selected.size !== 4}
+                    className="neon-btn text-sm py-2 px-8 disabled:opacity-30 disabled:cursor-not-allowed"
+                  >
+                    Submit ({selected.size}/4)
+                  </button>
+                </div>
+              </>
+            )}
           </>
         )}
 
@@ -258,14 +297,14 @@ export default function ConnectionsGame() {
         {gameState === "finished" && (
           <div className="text-center mt-8">
             <div className="text-4xl mb-3">
-              {solvedGroups.length === 4 ? "\uD83C\uDF89" : "\uD83D\uDE24"}
+              {solvedGroups.length === config.groupCount ? "\uD83C\uDF89" : "\uD83D\uDE24"}
             </div>
             <h3 className="text-xl font-bold mb-2">
-              {solvedGroups.length === 4 ? (
+              {solvedGroups.length === config.groupCount ? (
                 <span className="text-sol-green">All groups found!</span>
               ) : (
                 <span className="text-text-secondary">
-                  {solvedGroups.length}/4 groups found
+                  {solvedGroups.length}/{config.groupCount} groups found
                 </span>
               )}
             </h3>

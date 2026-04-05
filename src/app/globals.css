@@ -231,6 +231,12 @@ body::after {
   border: 1px solid rgba(0, 255, 255, 0.35);
 }
 
+.neon-border-yellow {
+  box-shadow: inset 0 0 24px rgba(255, 184, 0, 0.12),
+    0 0 24px rgba(255, 184, 0, 0.2);
+  border: 1px solid rgba(255, 184, 0, 0.35);
+}
+
 /* Hero glow orbs — reduced opacity */
 .orb {
   position: absolute;

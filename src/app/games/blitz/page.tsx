@@ -4,9 +4,12 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import CyberNav from "@/components/cyber-nav";
 import CyberFooter from "@/components/cyber-footer";
+import DifficultySelector from "@/components/difficulty-selector";
 import type { GlossaryTerm } from "@/lib/glossary-client";
 import { CATEGORY_LABELS } from "@/lib/glossary-client";
 import { recordGameResult } from "@/lib/unlocks";
+import type { Difficulty } from "@/lib/difficulty";
+import { BLITZ_CONFIG } from "@/lib/difficulty";
 
 function shuffleArray<T>(arr: T[]): T[] {
   const shuffled = [...arr];
@@ -44,7 +47,10 @@ export default function CategoryBlitz() {
   const [timeLeft, setTimeLeft] = useState(45);
   const [gameState, setGameState] = useState<"idle" | "playing" | "finished">("idle");
   const [flash, setFlash] = useState<string | null>(null);
+  const [difficulty, setDifficulty] = useState<Difficulty>("normal");
   const timerRef = useRef<ReturnType<typeof setInterval>>(null);
+
+  const config = BLITZ_CONFIG[difficulty];
 
   useEffect(() => {
     fetch("/api/games/terms?count=80")
@@ -52,23 +58,23 @@ export default function CategoryBlitz() {
       .then(setTerms);
   }, []);
 
+  const generateOptions = (q: GlossaryTerm[], idx: number, optCount: number) => {
+    if (idx >= q.length) return;
+    const correct = q[idx].category;
+    const allCats = Object.keys(CATEGORY_LABELS);
+    const others = shuffleArray(allCats.filter((c) => c !== correct)).slice(0, optCount - 1);
+    setOptions(shuffleArray([correct, ...others]));
+  };
+
   const startGame = () => {
     const shuffled = shuffleArray(terms);
     setQueue(shuffled);
     setCurrent(0);
     setScore(0);
     setMistakes(0);
-    setTimeLeft(45);
+    setTimeLeft(config.timer);
     setGameState("playing");
-    generateOptions(shuffled, 0);
-  };
-
-  const generateOptions = (q: GlossaryTerm[], idx: number) => {
-    if (idx >= q.length) return;
-    const correct = q[idx].category;
-    const allCats = Object.keys(CATEGORY_LABELS);
-    const others = shuffleArray(allCats.filter((c) => c !== correct)).slice(0, 3);
-    setOptions(shuffleArray([correct, ...others]));
+    generateOptions(shuffled, 0, config.optionCount);
   };
 
   useEffect(() => {
@@ -106,7 +112,7 @@ export default function CategoryBlitz() {
       if (timerRef.current) clearInterval(timerRef.current);
     } else {
       setCurrent(next);
-      generateOptions(queue, next);
+      generateOptions(queue, next, config.optionCount);
     }
   };
 
@@ -116,7 +122,7 @@ export default function CategoryBlitz() {
     }
   }, [gameState, score]);
 
-  const timerColor = timeLeft > 20 ? "var(--sol-green)" : timeLeft > 10 ? "#FFB800" : "#FF4D4D";
+  const timerColor = timeLeft > config.timer * 0.44 ? "var(--sol-green)" : timeLeft > config.timer * 0.22 ? "#FFB800" : "#FF4D4D";
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "var(--bg-0)" }}>
@@ -130,9 +136,12 @@ export default function CategoryBlitz() {
               <span className="gradient-text">Category Blitz</span>
             </h1>
             <p className="text-text-secondary mb-2">
-              A term appears. You pick the right category. 45 seconds.
+              A term appears. You pick the right category. {config.timer} seconds.
             </p>
-            <p className="text-text-muted text-sm mb-8">Fast. Accurate. No mercy.</p>
+            <p className="text-text-muted text-sm mb-6">Fast. Accurate. No mercy.</p>
+
+            <DifficultySelector value={difficulty} onChange={setDifficulty} />
+
             <button onClick={startGame} className="neon-btn text-base py-3 px-10" disabled={terms.length < 4}>
               {terms.length < 4 ? "Loading..." : "Start"}
             </button>
@@ -163,7 +172,7 @@ export default function CategoryBlitz() {
             <div className="w-full h-1 rounded-full bg-surface-2 mb-8 overflow-hidden">
               <div
                 className="h-full rounded-full transition-all duration-1000 ease-linear"
-                style={{ width: `${(timeLeft / 45) * 100}%`, background: timerColor }}
+                style={{ width: `${(timeLeft / config.timer) * 100}%`, background: timerColor }}
               />
             </div>
 
@@ -182,13 +191,13 @@ export default function CategoryBlitz() {
                 {queue[current].term}
               </h2>
               <p className="text-text-secondary text-xs leading-relaxed max-w-md mx-auto">
-                {queue[current].definition.slice(0, 150)}
-                {queue[current].definition.length > 150 ? "..." : ""}
+                {queue[current].definition.slice(0, config.defMaxChars)}
+                {queue[current].definition.length > config.defMaxChars ? "..." : ""}
               </p>
             </div>
 
             {/* Category options */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className={`grid ${config.optionCount <= 4 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3"} gap-3`}>
               {options.map((cat) => (
                 <button
                   key={cat}
@@ -221,7 +230,7 @@ export default function CategoryBlitz() {
               Accuracy: {score + mistakes > 0 ? Math.round((score / (score + mistakes)) * 100) : 0}%
             </p>
             <div className="flex gap-4 justify-center">
-              <button onClick={startGame} className="neon-btn text-sm py-2.5 px-8">Play Again</button>
+              <button onClick={() => setGameState("idle")} className="neon-btn text-sm py-2.5 px-8">Play Again</button>
               <Link
                 href="/games"
                 className="px-8 py-2.5 border border-border text-text-secondary text-sm hover:text-[var(--cyber-cyan)] hover:border-border-hover transition-all"

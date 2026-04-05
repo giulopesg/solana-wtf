@@ -4,9 +4,12 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import CyberNav from "@/components/cyber-nav";
 import CyberFooter from "@/components/cyber-footer";
+import DifficultySelector from "@/components/difficulty-selector";
 import type { GlossaryTerm } from "@/lib/glossary-client";
 import { CATEGORY_LABELS } from "@/lib/glossary-client";
 import { recordGameResult } from "@/lib/unlocks";
+import type { Difficulty } from "@/lib/difficulty";
+import { SPEEDRUN_CONFIG } from "@/lib/difficulty";
 
 type GameState = "idle" | "playing" | "finished";
 
@@ -25,7 +28,7 @@ function shuffleArray<T>(arr: T[]): T[] {
   return shuffled;
 }
 
-function generateQuestions(terms: GlossaryTerm[], count: number): Question[] {
+function generateQuestions(terms: GlossaryTerm[], count: number, distractorCount: number): Question[] {
   const shuffled = shuffleArray(terms);
   const questions: Question[] = [];
 
@@ -33,7 +36,7 @@ function generateQuestions(terms: GlossaryTerm[], count: number): Question[] {
     const correct = shuffled[i];
     const others = shuffleArray(
       terms.filter((t) => t.id !== correct.id)
-    ).slice(0, 3);
+    ).slice(0, distractorCount);
 
     const options = shuffleArray([correct, ...others].map((t) => t.term));
     const correctIndex = options.indexOf(correct.term);
@@ -44,9 +47,12 @@ function generateQuestions(terms: GlossaryTerm[], count: number): Question[] {
   return questions;
 }
 
+const OPTION_LABELS = ["A", "B", "C", "D", "E"];
+
 export default function SpeedRunGame() {
   const [terms, setTerms] = useState<GlossaryTerm[]>([]);
   const [gameState, setGameState] = useState<GameState>("idle");
+  const [difficulty, setDifficulty] = useState<Difficulty>("normal");
   const [questions, setQuestions] = useState<Question[]>([]);
   const [currentQ, setCurrentQ] = useState(0);
   const [score, setScore] = useState(0);
@@ -60,6 +66,8 @@ export default function SpeedRunGame() {
   >([]);
   const timerRef = useRef<ReturnType<typeof setInterval>>(null);
 
+  const config = SPEEDRUN_CONFIG[difficulty];
+
   useEffect(() => {
     fetch("/api/games/terms?count=60")
       .then((r) => r.json())
@@ -67,19 +75,19 @@ export default function SpeedRunGame() {
   }, []);
 
   const startGame = useCallback(() => {
-    if (terms.length < 4) return;
-    const qs = generateQuestions(terms, 50);
+    if (terms.length < config.optionCount) return;
+    const qs = generateQuestions(terms, 50, config.optionCount - 1);
     setQuestions(qs);
     setCurrentQ(0);
     setScore(0);
-    setTimeLeft(60);
+    setTimeLeft(config.timer);
     setSelectedAnswer(null);
     setIsCorrect(null);
     setStreak(0);
     setBestStreak(0);
     setResults([]);
     setGameState("playing");
-  }, [terms]);
+  }, [terms, config]);
 
   // Timer
   useEffect(() => {
@@ -147,11 +155,17 @@ export default function SpeedRunGame() {
   }, [gameState, score]);
 
   const timerColor =
-    timeLeft > 30
+    timeLeft > config.timer * 0.5
       ? "var(--sol-green)"
-      : timeLeft > 10
+      : timeLeft > config.timer * 0.17
         ? "#FFB800"
         : "#FF4D4D";
+
+  const getDefinition = (term: GlossaryTerm) => {
+    if (config.defMaxChars === null) return term.definition;
+    if (term.definition.length <= config.defMaxChars) return term.definition;
+    return term.definition.slice(0, config.defMaxChars) + "...";
+  };
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "var(--bg-0)" }}>
@@ -166,16 +180,18 @@ export default function SpeedRunGame() {
               <span className="gradient-text">Speed Run</span>
             </h1>
             <p className="text-text-secondary mb-2">
-              60 seconds. A definition appears. Select the correct term from 4 options.
+              {config.timer} seconds. A definition appears. Select the correct term from {config.optionCount} options.
             </p>
-            <p className="text-text-muted text-sm mb-8">How many can you get?</p>
+            <p className="text-text-muted text-sm mb-6">How many can you get?</p>
+
+            <DifficultySelector value={difficulty} onChange={setDifficulty} />
 
             <button
               onClick={startGame}
               className="neon-btn text-base py-3 px-10"
-              disabled={terms.length < 4}
+              disabled={terms.length < config.optionCount}
             >
-              {terms.length < 4 ? "Loading terms..." : "Start"}
+              {terms.length < config.optionCount ? "Loading terms..." : "Start"}
             </button>
           </div>
         )}
@@ -223,7 +239,7 @@ export default function SpeedRunGame() {
               <div
                 className="h-full rounded-full transition-all duration-1000 ease-linear"
                 style={{
-                  width: `${(timeLeft / 60) * 100}%`,
+                  width: `${(timeLeft / config.timer) * 100}%`,
                   background: timerColor,
                   boxShadow: `0 0 10px ${timerColor}`,
                 }}
@@ -246,12 +262,12 @@ export default function SpeedRunGame() {
                 <span className="text-text-muted text-xs">What term is this?</span>
               </div>
               <p className="text-text-primary text-sm leading-relaxed">
-                {questions[currentQ].term.definition}
+                {getDefinition(questions[currentQ].term)}
               </p>
             </div>
 
             {/* Options */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className={`grid ${config.optionCount <= 4 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3"} gap-3`}>
               {questions[currentQ].options.map((option, i) => {
                 let borderColor = "var(--border)";
                 let bgColor = "transparent";
@@ -284,7 +300,7 @@ export default function SpeedRunGame() {
                     }}
                   >
                     <span className="text-text-muted mr-2" style={{ fontFamily: "var(--font-title)", fontSize: "8px" }}>
-                      {["A", "B", "C", "D"][i]}
+                      {OPTION_LABELS[i]}
                     </span>
                     {option}
                   </button>
@@ -304,7 +320,7 @@ export default function SpeedRunGame() {
               <span className="gradient-text">{score} correct</span>
             </h2>
             <p className="text-text-secondary mb-1">
-              out of {results.length} questions in 60 seconds
+              out of {results.length} questions in {config.timer} seconds
             </p>
             {bestStreak > 1 && (
               <p className="text-sol-magenta text-sm mb-6">
@@ -333,7 +349,10 @@ export default function SpeedRunGame() {
             </div>
 
             <div className="flex gap-4 justify-center">
-              <button onClick={startGame} className="neon-btn text-sm py-2.5 px-8">
+              <button
+                onClick={() => setGameState("idle")}
+                className="neon-btn text-sm py-2.5 px-8"
+              >
                 Play Again
               </button>
               <Link
