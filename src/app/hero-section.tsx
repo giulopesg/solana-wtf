@@ -80,8 +80,7 @@ const PERSONALITIES: Personality[] = [
       { id: "darkcyber", src: "/personalities/maidchain-herodarkcyber.png", label: "Dark Cyber" },
       { id: "cyber", src: "/personalities/maidchain-herocyber.png", label: "Neon Cyber", unlockAt: 5 },
       { id: "mecha", src: "/personalities/maidchain-herorobot.png", label: "Mecha", unlockAt: 10 },
-      { id: "classic", src: "/personalities/maidchan-hero.png", label: "Classic", unlockAt: 15 },
-      { id: "manga", src: "/personalities/maidchain-herocartoon.png", label: "Manga", unlockAt: 20 },
+      { id: "manga", src: "/personalities/maidchain-herocartoon.png", label: "Manga", unlockAt: 15 },
     ],
   },
   {
@@ -94,6 +93,8 @@ const PERSONALITIES: Personality[] = [
     desc: "Fantasy RPG narrative like a dungeon master",
     skins: [
       { id: "darkcyber", src: "/personalities/dedmaster-herodarkcyber.png", label: "Dark Cyber" },
+      { id: "cyber", src: "/personalities/dedmaster-herocyber.png", label: "Neon Cyber", unlockAt: 5 },
+      { id: "classic", src: "/personalities/dedmaster-hero.png", label: "Classic", unlockAt: 15 },
     ],
   },
   {
@@ -104,7 +105,9 @@ const PERSONALITIES: Personality[] = [
     shadow: "rgba(20,241,149,0.4)",
     shortDesc: "Based",
     desc: "Crypto degen slang and meme-heavy vibes",
-    skins: [],
+    skins: [
+      { id: "cyber", src: "/personalities/degensensei-herocyber.png", label: "Neon Cyber" },
+    ],
   },
   {
     id: "glados",
@@ -114,7 +117,9 @@ const PERSONALITIES: Personality[] = [
     shadow: "rgba(255,0,63,0.4)",
     shortDesc: "Savage",
     desc: "Cold, sarcastic AI with backhanded compliments",
-    skins: [],
+    skins: [
+      { id: "cyber", src: "/personalities/GLaDOS-herocyber.png", label: "Neon Cyber" },
+    ],
   },
 ];
 

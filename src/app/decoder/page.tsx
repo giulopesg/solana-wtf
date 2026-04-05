@@ -64,7 +64,7 @@ const PERSONALITIES = [
     bg: "linear-gradient(135deg, #14F195, #0ea572)",
     shortDesc: "Based",
     desc: "Crypto degen slang and meme-heavy vibes",
-    image: null,
+    image: "/personalities/degensensei-herocyber.png",
   },
   {
     id: "glados",
@@ -75,7 +75,7 @@ const PERSONALITIES = [
     bg: "linear-gradient(135deg, #FF003F, #AA0022)",
     shortDesc: "Savage",
     desc: "Cold, sarcastic AI with backhanded compliments",
-    image: null,
+    image: "/personalities/GLaDOS-herocyber.png",
   },
 ] as const;
 
@@ -676,17 +676,13 @@ export default function DecoderPage({
                     clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
                   }}
                 >
-                  {activePersonality.image ? (
-                    <Image
-                      src={activePersonality.image}
-                      alt={activePersonality.name}
-                      width={32}
-                      height={32}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    activePersonality.emoji
-                  )}
+                  <Image
+                    src={activePersonality.image}
+                    alt={activePersonality.name}
+                    width={32}
+                    height={32}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
                 <div>
                   <div
@@ -936,22 +932,16 @@ export default function DecoderPage({
                         clipPath: "polygon(8px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px), 0% 8px)",
                       }}
                     >
-                      {p.image ? (
-                        <div className="relative w-full h-20 overflow-hidden mb-2"
-                          style={{ clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)" }}>
-                          <Image
-                            src={p.image}
-                            alt={p.name}
-                            fill
-                            className="object-cover object-top"
-                            style={isLocked ? { filter: "grayscale(1) brightness(0.3)" } : undefined}
-                          />
-                        </div>
-                      ) : (
-                        <div className="text-2xl mb-2" style={isLocked ? { filter: "grayscale(0.8)", opacity: 0.5 } : undefined}>
-                          {p.emoji}
-                        </div>
-                      )}
+                      <div className="relative w-full h-20 overflow-hidden mb-2"
+                        style={{ clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)" }}>
+                        <Image
+                          src={p.image}
+                          alt={p.name}
+                          fill
+                          className="object-cover object-top"
+                          style={isLocked ? { filter: "grayscale(1) brightness(0.3)" } : undefined}
+                        />
+                      </div>
                       {isLocked && (
                         <div className="absolute top-3 right-3 w-6 h-6 flex items-center justify-center text-xs"
                           style={{ background: "var(--surface-3)", border: "1px solid var(--border)", clipPath: "polygon(3px 0%, calc(100% - 3px) 0%, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0% calc(100% - 3px), 0% 3px)" }}>

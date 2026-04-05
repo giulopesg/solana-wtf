@@ -4,8 +4,10 @@ import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 
 const HERO_IMAGES: Record<string, string> = {
-  maid: "/personalities/maidchan-hero.png",
-  dm: "/personalities/dedmaster-hero.png",
+  maid: "/personalities/maidchain-herodarkcyber.png",
+  dm: "/personalities/dedmaster-herodarkcyber.png",
+  degen: "/personalities/degensensei-herocyber.png",
+  glados: "/personalities/GLaDOS-herocyber.png",
 };
 
 const PERSONALITIES = [
