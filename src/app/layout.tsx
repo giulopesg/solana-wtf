@@ -26,9 +26,24 @@ const rajdhani = Rajdhani({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://solana-wtf.vercel.app"),
   title: "Solana WTF — What The Fork?!",
   description:
-    "The Solana glossary that doesn't suck. Decode anything, learn with personality, play to remember.",
+    "The Solana glossary that doesn't suck. 1001 terms, 4 games, AI decoder. Decode anything, learn with personality, play to remember.",
+  openGraph: {
+    title: "Solana WTF — What The Fork?!",
+    description:
+      "1001 Solana terms decoded. 4 games to learn. 3 languages. The glossary that doesn't suck.",
+    siteName: "Solana WTF",
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Solana WTF — What The Fork?!",
+    description:
+      "1001 Solana terms decoded. 4 games to learn. 3 languages. The glossary that doesn't suck.",
+  },
 };
 
 export default function RootLayout({
