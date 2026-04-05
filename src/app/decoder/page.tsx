@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, use } from "react";
+import { useState, useCallback, useEffect, useRef, use } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useProgress } from "@/lib/progress-context";
@@ -269,8 +269,11 @@ export default function DecoderPage({
   const [error, setError] = useState<string | null>(null);
   const [lockedModal, setLockedModal] = useState<typeof PERSONALITIES[number] | null>(null);
   const [unlockLoaded, setUnlockLoaded] = useState(false);
+  const initDone = useRef(false);
 
   useEffect(() => {
+    if (initDone.current) return;
+    initDone.current = true;
     // Only use the URL personality if it's actually unlocked
     const requestedPersonality = PERSONALITIES.find((p) => p.id === initialPersonality)
       ? initialPersonality
