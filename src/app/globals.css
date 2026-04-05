@@ -74,16 +74,16 @@
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--surface-3) transparent;
-  cursor: url("/cursors/default.svg") 10 10, default;
+  cursor: url("/cursors/default.svg") 12 12, default !important;
 }
 
 a, button, [role="button"], select, summary, label[for],
 .category-pill, .game-card, .neon-btn, .glow-card, .personality-card {
-  cursor: url("/cursors/pointer.svg") 10 10, pointer;
+  cursor: url("/cursors/pointer.svg") 12 12, pointer !important;
 }
 
 input, textarea {
-  cursor: text;
+  cursor: text !important;
 }
 
 body {
@@ -809,6 +809,32 @@ body::after {
 @media (min-width: 768px) {
   .cyber-footer {
     padding: 20px 40px;
+  }
+}
+
+/* Cursor glow follower */
+.cursor-glow-dot {
+  opacity: 0;
+  box-shadow: 0 0 8px 4px rgba(0, 255, 255, 0.12);
+}
+
+.cursor-glow-active {
+  opacity: 1 !important;
+  width: 36px !important;
+  height: 36px !important;
+  box-shadow: 0 0 14px 6px rgba(0, 255, 255, 0.25),
+    0 0 30px 10px rgba(0, 255, 255, 0.1);
+  animation: cursor-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes cursor-pulse {
+  0%, 100% {
+    box-shadow: 0 0 14px 6px rgba(0, 255, 255, 0.25),
+      0 0 30px 10px rgba(0, 255, 255, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 20px 10px rgba(0, 255, 255, 0.35),
+      0 0 44px 16px rgba(0, 255, 255, 0.15);
   }
 }
 

@@ -62,6 +62,7 @@ interface Personality {
   color: string;
   shadow: string;
   shortDesc: string;
+  desc: string;
   skins: Skin[];
 }
 
@@ -73,6 +74,7 @@ const PERSONALITIES: Personality[] = [
     color: "#00FFFF",
     shadow: "rgba(0,255,255,0.4)",
     shortDesc: "Kawaii",
+    desc: "Cute anime-style explanations with uwu energy",
     skins: [
       { id: "darkcyber", src: "/personalities/maidchain-herodarkcyber.png", label: "Dark Cyber", locked: false },
       { id: "cyber", src: "/personalities/maidchain-herocyber.png", label: "Neon Cyber", locked: true, req: "Decode 5 terms with Maid-chan" },
@@ -86,6 +88,7 @@ const PERSONALITIES: Personality[] = [
     color: "#BD00FF",
     shadow: "rgba(189,0,255,0.4)",
     shortDesc: "Epic",
+    desc: "Fantasy RPG narrative like a dungeon master",
     skins: [
       { id: "darkcyber", src: "/personalities/dedmaster-herodarkcyber.png", label: "Dark Cyber", locked: false },
       { id: "cyber", src: "/personalities/dedmaster-herocyber.png", label: "Neon Cyber", locked: true, req: "Decode 5 terms with DnD Master" },
@@ -99,6 +102,7 @@ const PERSONALITIES: Personality[] = [
     color: "#14F195",
     shadow: "rgba(20,241,149,0.4)",
     shortDesc: "Based",
+    desc: "Crypto degen slang and meme-heavy vibes",
     skins: [],
   },
   {
@@ -108,6 +112,7 @@ const PERSONALITIES: Personality[] = [
     color: "#FF003F",
     shadow: "rgba(255,0,63,0.4)",
     shortDesc: "Savage",
+    desc: "Cold, sarcastic AI with backhanded compliments",
     skins: [],
   },
 ];
@@ -151,56 +156,77 @@ function FloatingOrb({
   const [hovered, setHovered] = useState(false);
 
   return (
-    <button
-      onClick={() => (isLocked ? onLockModal() : onSwitch())}
+    <div
+      className="absolute"
+      style={{ ...orbPosition, animation: `float 4s ease-in-out ${i * 0.6}s infinite` } as React.CSSProperties}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="absolute flex items-center justify-center text-xl"
-      style={{
-        ...orbPosition,
-        width: 50,
-        height: 50,
-        clipPath: CHAMFER_8,
-        background:
-          isActive
-            ? `${p.color}20`
-            : hovered && !isLocked
-            ? `${p.color}15`
-            : "var(--surface-2)",
-        boxShadow:
-          isActive && !isLocked
-            ? `0 0 18px ${p.shadow}, inset 0 0 0 1.5px ${p.color}`
-            : hovered && !isLocked
-            ? `0 0 14px ${p.shadow}, inset 0 0 0 1.5px ${p.color}80`
-            : hovered && isLocked
-            ? `0 0 10px rgba(255,0,63,0.4), inset 0 0 0 1.5px rgba(255,0,63,0.5)`
-            : `inset 0 0 0 1px var(--border)`,
-        opacity: isLocked ? (hovered ? 0.6 : 0.45) : 1,
-        cursor: "pointer",
-        animation: `float 4s ease-in-out ${i * 0.6}s infinite`,
-        transition: "background 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease",
-        filter: isLocked ? "grayscale(0.5)" : "none",
-      } as React.CSSProperties}
-      title={isLocked ? `${p.name} -- Locked` : p.name}
     >
-      {p.emoji}
-      {/* Tooltip */}
+      <button
+        onClick={() => (isLocked ? onLockModal() : onSwitch())}
+        className="flex items-center justify-center text-xl"
+        style={{
+          width: 50,
+          height: 50,
+          clipPath: CHAMFER_8,
+          background:
+            isActive
+              ? `${p.color}20`
+              : hovered && !isLocked
+              ? `${p.color}15`
+              : "var(--surface-2)",
+          boxShadow:
+            isActive && !isLocked
+              ? `0 0 18px ${p.shadow}, inset 0 0 0 1.5px ${p.color}`
+              : hovered && !isLocked
+              ? `0 0 14px ${p.shadow}, inset 0 0 0 1.5px ${p.color}80`
+              : hovered && isLocked
+              ? `0 0 10px rgba(255,0,63,0.4), inset 0 0 0 1.5px rgba(255,0,63,0.5)`
+              : `inset 0 0 0 1px var(--border)`,
+          opacity: isLocked ? (hovered ? 0.6 : 0.45) : 1,
+          cursor: "pointer",
+          transition: "background 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease",
+          filter: isLocked ? "grayscale(0.5)" : "none",
+        }}
+        title={isLocked ? `${p.name} -- Locked` : p.name}
+      >
+        {p.emoji}
+      </button>
+      {/* Rich tooltip — outside button so clip-path doesn't hide it */}
       <div
-        className="absolute -top-9 left-1/2 -translate-x-1/2 text-text-primary px-2 py-0.5 whitespace-nowrap pointer-events-none z-20"
+        className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 pointer-events-none z-20"
         style={{
           background: "var(--surface-3)",
-          border: "1px solid var(--border)",
-          fontFamily: "var(--font-fira-code)",
-          fontSize: 9,
-          letterSpacing: "0.05em",
-          clipPath: CHAMFER_4,
+          border: `1px solid ${isLocked ? "rgba(255,0,63,0.3)" : `${p.color}30`}`,
+          padding: "8px 12px",
+          minWidth: 160,
+          clipPath: CHAMFER_6,
           opacity: hovered ? 1 : 0,
           transition: "opacity 0.15s ease",
         }}
       >
-        {isLocked ? `LOCKED // ${p.name}` : p.name}
+        <div style={{
+          fontFamily: "var(--font-orbitron)",
+          fontSize: 9,
+          fontWeight: 700,
+          letterSpacing: "0.1em",
+          color: isLocked ? "#FF003F" : p.color,
+          marginBottom: 3,
+          textTransform: "uppercase",
+        }}>
+          {isLocked ? `LOCKED // ${p.name}` : p.name}
+        </div>
+        <div style={{
+          fontFamily: "var(--font-fira-code)",
+          fontSize: 9,
+          color: "var(--text-secondary)",
+          lineHeight: 1.4,
+          whiteSpace: "normal",
+        }}>
+          {isLocked ? "Unlock by playing games" : p.desc}
+        </div>
       </div>
-    </button>
+    </div>
   );
 }
 
@@ -613,72 +639,92 @@ export default function HeroSection({ totalTerms = 0, totalCategories = 0 }: Her
                     const isActive = p.id === personality;
                     const isLocked = !unlockedIds.includes(p.id);
                     return (
-                      <button
-                        key={p.id}
-                        onClick={() => {
-                          if (isLocked) {
-                            setLockedModal(p);
-                          } else {
-                            switchPersonality(p.id);
-                          }
-                        }}
-                        className="group relative flex items-center justify-center transition-all duration-150"
-                        style={{
-                          width: 34,
-                          height: 34,
-                          clipPath: CHAMFER_6,
-                          background: isLocked
-                            ? "var(--surface-2)"
-                            : isActive
-                            ? `${p.color}18`
-                            : "var(--surface-2)",
-                          border: "none",
-                          outline: "none",
-                          boxShadow: isActive && !isLocked
-                            ? `0 0 12px ${p.shadow}, inset 0 0 8px ${p.shadow}`
-                            : "none",
-                          opacity: isLocked ? 0.4 : isActive ? 1 : 0.55,
-                          cursor: "pointer",
-                          filter: isLocked ? "grayscale(0.85)" : "none",
-                          position: "relative",
-                        }}
-                        title={isLocked ? `${p.name} -- Locked` : `${p.name} -- ${p.shortDesc}`}
-                      >
-                        {isActive && !isLocked && (
-                          <div
-                            className="absolute inset-0 pointer-events-none"
-                            style={{
-                              clipPath: CHAMFER_6,
-                              border: `1.5px solid ${p.color}`,
-                              boxShadow: `0 0 8px ${p.shadow}`,
-                            }}
-                          />
-                        )}
-                        <span className="text-base sm:text-lg relative z-10">{p.emoji}</span>
+                      <div key={p.id} className="group relative">
+                        <button
+                          onClick={() => {
+                            if (isLocked) {
+                              setLockedModal(p);
+                            } else {
+                              switchPersonality(p.id);
+                            }
+                          }}
+                          className="flex items-center justify-center transition-all duration-150"
+                          style={{
+                            width: 34,
+                            height: 34,
+                            clipPath: CHAMFER_6,
+                            background: isLocked
+                              ? "var(--surface-2)"
+                              : isActive
+                              ? `${p.color}18`
+                              : "var(--surface-2)",
+                            border: "none",
+                            outline: "none",
+                            boxShadow: isActive && !isLocked
+                              ? `0 0 12px ${p.shadow}, inset 0 0 8px ${p.shadow}`
+                              : "none",
+                            opacity: isLocked ? 0.4 : isActive ? 1 : 0.55,
+                            cursor: "pointer",
+                            filter: isLocked ? "grayscale(0.85)" : "none",
+                            position: "relative",
+                          }}
+                          title={isLocked ? `${p.name} -- Locked` : `${p.name} -- ${p.shortDesc}`}
+                        >
+                          {isActive && !isLocked && (
+                            <div
+                              className="absolute inset-0 pointer-events-none"
+                              style={{
+                                clipPath: CHAMFER_6,
+                                border: `1.5px solid ${p.color}`,
+                                boxShadow: `0 0 8px ${p.shadow}`,
+                              }}
+                            />
+                          )}
+                          <span className="text-base sm:text-lg relative z-10">{p.emoji}</span>
 
-                        {isLocked && (
-                          <div
-                            className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none"
-                            style={{
-                              clipPath: CHAMFER_6,
-                              boxShadow: "0 0 12px rgba(255,0,63,0.5), inset 0 0 6px rgba(255,0,63,0.3)",
-                            }}
-                          />
-                        )}
-
+                          {isLocked && (
+                            <div
+                              className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none"
+                              style={{
+                                clipPath: CHAMFER_6,
+                                boxShadow: "0 0 12px rgba(255,0,63,0.5), inset 0 0 6px rgba(255,0,63,0.3)",
+                              }}
+                            />
+                          )}
+                        </button>
+                        {/* Rich tooltip — outside button so clip-path doesn't hide it */}
                         <div
-                          className="absolute -top-10 left-1/2 -translate-x-1/2 text-text-primary px-2.5 py-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150 whitespace-nowrap pointer-events-none z-20"
+                          className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none z-20"
                           style={{
                             background: "var(--surface-3)",
-                            border: "1px solid var(--border)",
-                            fontFamily: "var(--font-fira-code)",
-                            fontSize: 10,
-                            clipPath: CHAMFER_4,
+                            border: `1px solid ${isLocked ? "rgba(255,0,63,0.3)" : `${p.color}30`}`,
+                            padding: "8px 12px",
+                            minWidth: 160,
+                            clipPath: CHAMFER_6,
                           }}
                         >
-                          {isLocked ? `LOCKED // ${p.name}` : p.name}
+                          <div style={{
+                            fontFamily: "var(--font-orbitron)",
+                            fontSize: 9,
+                            fontWeight: 700,
+                            letterSpacing: "0.1em",
+                            color: isLocked ? "#FF003F" : p.color,
+                            marginBottom: 3,
+                            textTransform: "uppercase",
+                          }}>
+                            {isLocked ? `LOCKED // ${p.name}` : p.name}
+                          </div>
+                          <div style={{
+                            fontFamily: "var(--font-fira-code)",
+                            fontSize: 9,
+                            color: "var(--text-secondary)",
+                            lineHeight: 1.4,
+                            whiteSpace: "normal",
+                          }}>
+                            {isLocked ? "Unlock by playing games" : p.desc}
+                          </div>
                         </div>
-                      </button>
+                      </div>
                     );
                   })}
                 </div>

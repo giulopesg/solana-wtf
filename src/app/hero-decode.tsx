@@ -14,6 +14,7 @@ const PERSONALITIES = [
     shadow: "rgba(255,107,157,0.4)",
     bg: "linear-gradient(135deg, #ff6b9d, #c850c0)",
     shortDesc: "Kawaii",
+    desc: "Cute anime-style explanations with uwu energy",
   },
   {
     id: "degen",
@@ -23,6 +24,7 @@ const PERSONALITIES = [
     shadow: "rgba(20,241,149,0.4)",
     bg: "linear-gradient(135deg, #14F195, #0ea572)",
     shortDesc: "Based",
+    desc: "Crypto degen slang and meme-heavy vibes",
   },
   {
     id: "glados",
@@ -32,6 +34,7 @@ const PERSONALITIES = [
     shadow: "rgba(3,225,255,0.4)",
     bg: "linear-gradient(135deg, #03E1FF, #0066ff)",
     shortDesc: "Savage",
+    desc: "Cold, sarcastic AI with backhanded compliments",
   },
   {
     id: "dm",
@@ -41,6 +44,7 @@ const PERSONALITIES = [
     shadow: "rgba(220,31,255,0.4)",
     bg: "linear-gradient(135deg, #DC1FFF, #9945ff)",
     shortDesc: "Epic",
+    desc: "Fantasy RPG narrative like a dungeon master",
   },
 ];
 
@@ -67,7 +71,7 @@ export default function HeroDecode() {
   return (
     <>
       <div className="mb-6">
-        <div className="search-glow rounded-2xl p-2">
+        <div className="search-glow rounded-2xl p-2" style={{ clipPath: "none" }}>
           <div className="relative">
             <textarea
               value={text}
@@ -91,36 +95,66 @@ export default function HeroDecode() {
                 const isActive = p.id === personality;
                 const isLocked = !unlockedIds.includes(p.id);
                 return (
-                  <button
-                    key={p.id}
-                    onClick={() => {
-                      if (isLocked) {
-                        setLockedModal(p);
-                      } else {
-                        setPersonality(p.id);
-                      }
-                    }}
-                    className="group relative flex items-center justify-center w-9 h-9 rounded-full transition-all duration-300 hover:scale-110"
-                    style={{
-                      background: isLocked ? "var(--surface-2)" : p.bg,
-                      boxShadow: isActive && !isLocked
-                        ? `0 0 20px ${p.shadow}, 0 0 40px ${p.shadow}`
-                        : "none",
-                      outline: isActive && !isLocked
-                        ? `2px solid ${p.color}`
-                        : "2px solid transparent",
-                      outlineOffset: "2px",
-                      opacity: isLocked ? 0.45 : isActive ? 1 : 0.6,
-                      cursor: "pointer",
-                      filter: isLocked ? "grayscale(0.8)" : "none",
-                    }}
-                    title={isLocked ? `${p.name} — Locked` : `${p.name} — ${p.shortDesc}`}
-                  >
-                    <span className="text-lg">{p.emoji}</span>
-                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-surface-3 text-text-primary text-[10px] px-2.5 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none border border-border">
-                      {isLocked ? `🔒 ${p.name}` : p.name}
+                  <div key={p.id} className="group relative">
+                    <button
+                      onClick={() => {
+                        if (isLocked) {
+                          setLockedModal(p);
+                        } else {
+                          setPersonality(p.id);
+                        }
+                      }}
+                      className="flex items-center justify-center w-9 h-9 rounded-full transition-all duration-300 hover:scale-110"
+                      style={{
+                        background: isLocked ? "var(--surface-2)" : p.bg,
+                        boxShadow: isActive && !isLocked
+                          ? `0 0 20px ${p.shadow}, 0 0 40px ${p.shadow}`
+                          : "none",
+                        outline: isActive && !isLocked
+                          ? `2px solid ${p.color}`
+                          : "2px solid transparent",
+                        outlineOffset: "2px",
+                        opacity: isLocked ? 0.45 : isActive ? 1 : 0.6,
+                        cursor: "pointer",
+                        filter: isLocked ? "grayscale(0.8)" : "none",
+                      }}
+                      title={isLocked ? `${p.name} — Locked` : `${p.name} — ${p.shortDesc}`}
+                    >
+                      <span className="text-lg">{p.emoji}</span>
+                    </button>
+                    {/* Rich tooltip — outside button so clip-path doesn't hide it */}
+                    <div
+                      className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none z-20"
+                      style={{
+                        background: "var(--surface-3)",
+                        border: `1px solid ${isLocked ? "rgba(255,0,63,0.3)" : `${p.color}30`}`,
+                        padding: "8px 12px",
+                        minWidth: 160,
+                        clipPath: "polygon(6px 0%, calc(100% - 6px) 0%, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0% calc(100% - 6px), 0% 6px)",
+                      }}
+                    >
+                      <div style={{
+                        fontFamily: "'Orbitron', monospace",
+                        fontSize: 9,
+                        fontWeight: 700,
+                        letterSpacing: "0.1em",
+                        color: isLocked ? "#FF003F" : p.color,
+                        marginBottom: 3,
+                        textTransform: "uppercase",
+                      }}>
+                        {isLocked ? `LOCKED // ${p.name}` : p.name}
+                      </div>
+                      <div style={{
+                        fontFamily: "'Fira Code', monospace",
+                        fontSize: 9,
+                        color: "#8A8FA8",
+                        lineHeight: 1.4,
+                        whiteSpace: "normal",
+                      }}>
+                        {isLocked ? "Unlock by playing games" : p.desc}
+                      </div>
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>
