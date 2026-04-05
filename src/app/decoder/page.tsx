@@ -43,6 +43,7 @@ const PERSONALITIES = [
     shortDesc: "Kawaii",
     desc: "Cute anime-style explanations with uwu energy",
     image: "/personalities/maidchain-herodarkcyber.png",
+    imagePosition: "top",
   },
   {
     id: "dm",
@@ -54,6 +55,7 @@ const PERSONALITIES = [
     shortDesc: "Epic",
     desc: "Fantasy RPG narrative like a dungeon master",
     image: "/personalities/dedmaster-herodarkcyber.png",
+    imagePosition: "top",
   },
   {
     id: "degen",
@@ -65,6 +67,7 @@ const PERSONALITIES = [
     shortDesc: "Based",
     desc: "Crypto degen slang and meme-heavy vibes",
     image: "/personalities/degensensei-herocyber.png",
+    imagePosition: "center 20%",
   },
   {
     id: "glados",
@@ -76,6 +79,7 @@ const PERSONALITIES = [
     shortDesc: "Savage",
     desc: "Cold, sarcastic AI with backhanded compliments",
     image: "/personalities/GLaDOS-herocyber.png",
+    imagePosition: "center 25%",
   },
 ] as const;
 
@@ -712,7 +716,8 @@ export default function DecoderPage({
                       src={activePersonality.image}
                       alt={activePersonality.name}
                       fill
-                      className="object-cover object-top"
+                      className="object-cover"
+                      style={{ objectPosition: activePersonality.imagePosition }}
                     />
                     <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom, transparent 40%, ${activePersonality.color}15 100%)` }} />
                   </div>
@@ -938,8 +943,11 @@ export default function DecoderPage({
                           src={p.image}
                           alt={p.name}
                           fill
-                          className="object-cover object-top"
-                          style={isLocked ? { filter: "grayscale(1) brightness(0.3)" } : undefined}
+                          className="object-cover"
+                          style={{
+                            objectPosition: p.imagePosition,
+                            ...(isLocked ? { filter: "grayscale(1) brightness(0.3)" } : {}),
+                          }}
                         />
                       </div>
                       {isLocked && (
