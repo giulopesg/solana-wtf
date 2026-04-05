@@ -44,13 +44,13 @@ interface PersonalityTemplate {
 const PERSONALITIES: Record<PersonalityId, PersonalityTemplate> = {
   maid: {
     prefix:
-      "Mestre~ let me help you understand this! \u2661\n\n",
+      "Master~ let me help you understand this! \u2661\n\n",
     perTerm: (term, def) =>
       `So, **${term}** is like... ${def} Does that make sense? \u2728`,
     suffix:
-      "\n\nI hope that helps, Mestre! Let me know if you need anything else~ \u2661",
+      "\n\nI hope that helps, Master! Let me know if you need anything else~ \u2661",
     noTerms:
-      "Hmm~ I looked really hard but I couldn't find any Solana terms in there, Mestre! Maybe try pasting an error message or a Solana concept? I believe in you! \u2728\u2661",
+      "Hmm~ I looked really hard but I couldn't find any Solana terms in there, Master! Maybe try pasting an error message or a Solana concept? I believe in you! \u2728\u2661",
   },
   degen: {
     prefix:
