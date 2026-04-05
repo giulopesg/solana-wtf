@@ -2,8 +2,11 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
+import CyberNav from "@/components/cyber-nav";
+import CyberFooter from "@/components/cyber-footer";
 import type { GlossaryTerm } from "@/lib/glossary-client";
 import { CATEGORY_LABELS } from "@/lib/glossary-client";
+import { recordGameResult } from "@/lib/unlocks";
 
 type GameState = "idle" | "playing" | "finished";
 
@@ -137,6 +140,12 @@ export default function SpeedRunGame() {
     }, 600);
   };
 
+  useEffect(() => {
+    if (gameState === "finished" && score > 0) {
+      recordGameResult("speedrun", score);
+    }
+  }, [gameState, score]);
+
   const timerColor =
     timeLeft > 30
       ? "var(--sol-green)"
@@ -145,25 +154,14 @@ export default function SpeedRunGame() {
         : "#FF4D4D";
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--bg-0)" }}>
-      {/* Nav */}
-      <nav className="flex items-center justify-between px-8 py-4 border-b border-border">
-        <Link href="/" className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sol-purple to-sol-green flex items-center justify-center">
-            <span className="text-white" style={{ fontFamily: "var(--font-pixel)", fontSize: "8px" }}>W</span>
-          </div>
-          <span className="gradient-text text-lg font-bold tracking-tight">Solana WTF</span>
-        </Link>
-        <Link href="/games" className="text-text-secondary hover:text-text-primary transition-colors text-sm">
-          ← Back to Games
-        </Link>
-      </nav>
+    <div className="min-h-screen flex flex-col" style={{ background: "var(--bg-0)" }}>
+      <CyberNav backTo={{ href: "/games", label: "Games" }} />
 
-      <div className="max-w-2xl mx-auto px-8 py-12">
+      <div className="flex-1 max-w-2xl mx-auto px-4 sm:px-8 py-8 sm:py-12 w-full">
         {/* IDLE */}
         {gameState === "idle" && (
           <div className="text-center">
-            <div className="text-6xl mb-6">⚡</div>
+            <div className="text-6xl mb-6">&#9889;</div>
             <h1 className="text-3xl font-bold mb-3">
               <span className="gradient-text">Speed Run</span>
             </h1>
@@ -204,7 +202,7 @@ export default function SpeedRunGame() {
                 <div
                   className="text-4xl font-bold stat-glow"
                   style={{
-                    fontFamily: "var(--font-pixel)",
+                    fontFamily: "var(--font-title)",
                     color: timerColor,
                     fontSize: "28px",
                   }}
@@ -273,7 +271,7 @@ export default function SpeedRunGame() {
                     key={i}
                     onClick={() => handleAnswer(i)}
                     disabled={selectedAnswer !== null}
-                    className="p-4 rounded-xl text-left text-sm font-medium transition-all duration-200 hover:translate-y-[-2px] disabled:hover:translate-y-0"
+                    className="p-4 text-left text-sm font-medium transition-all duration-200 hover:translate-y-[-2px] disabled:hover:translate-y-0"
                     style={{
                       background: bgColor || "var(--surface-1)",
                       border: `1px solid ${borderColor}`,
@@ -282,9 +280,10 @@ export default function SpeedRunGame() {
                         i === questions[currentQ].correctIndex
                           ? "var(--sol-green)"
                           : "var(--text-primary)",
+                      clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
                     }}
                   >
-                    <span className="text-text-muted mr-2" style={{ fontFamily: "var(--font-pixel)", fontSize: "8px" }}>
+                    <span className="text-text-muted mr-2" style={{ fontFamily: "var(--font-title)", fontSize: "8px" }}>
                       {["A", "B", "C", "D"][i]}
                     </span>
                     {option}
@@ -299,7 +298,7 @@ export default function SpeedRunGame() {
         {gameState === "finished" && (
           <div className="text-center">
             <div className="text-6xl mb-4">
-              {score >= 15 ? "🏆" : score >= 10 ? "🔥" : score >= 5 ? "👍" : "💪"}
+              {score >= 15 ? "\uD83C\uDFC6" : score >= 10 ? "\uD83D\uDD25" : score >= 5 ? "\uD83D\uDC4D" : "\uD83D\uDCAA"}
             </div>
             <h2 className="text-3xl font-bold mb-2">
               <span className="gradient-text">{score} correct</span>
@@ -320,7 +319,7 @@ export default function SpeedRunGame() {
                   key={i}
                   className="flex items-center gap-3 py-2 border-b border-border last:border-0"
                 >
-                  <span className="text-sm">{r.correct ? "✅" : "❌"}</span>
+                  <span className="text-sm">{r.correct ? "\u2705" : "\u274C"}</span>
                   <span className="text-text-primary text-sm flex-1">
                     {r.term}
                   </span>
@@ -339,7 +338,10 @@ export default function SpeedRunGame() {
               </button>
               <Link
                 href="/games"
-                className="px-8 py-2.5 rounded-xl border border-border text-text-secondary text-sm hover:text-text-primary hover:border-border-hover transition-all"
+                className="px-8 py-2.5 border border-border text-text-secondary text-sm hover:text-[var(--cyber-cyan)] hover:border-border-hover transition-all"
+                style={{
+                  clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
+                }}
               >
                 Other Games
               </Link>
@@ -347,6 +349,8 @@ export default function SpeedRunGame() {
           </div>
         )}
       </div>
+
+      <CyberFooter />
     </div>
   );
 }

@@ -2,7 +2,10 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import CyberNav from "@/components/cyber-nav";
+import CyberFooter from "@/components/cyber-footer";
 import type { GlossaryTerm } from "@/lib/glossary-client";
+import { recordGameResult } from "@/lib/unlocks";
 
 interface Group {
   category: string;
@@ -80,6 +83,12 @@ export default function ConnectionsGame() {
       });
   }, []);
 
+  useEffect(() => {
+    if (gameState === "finished") {
+      recordGameResult("connections", solvedGroups.length);
+    }
+  }, [gameState, solvedGroups.length]);
+
   const toggleSelect = (termId: string) => {
     if (gameState === "finished") return;
     const next = new Set(selected);
@@ -148,23 +157,12 @@ export default function ConnectionsGame() {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--bg-0)" }}>
-      {/* Nav */}
-      <nav className="flex items-center justify-between px-8 py-4 border-b border-border">
-        <Link href="/" className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sol-purple to-sol-green flex items-center justify-center">
-            <span className="text-white" style={{ fontFamily: "var(--font-pixel)", fontSize: "8px" }}>W</span>
-          </div>
-          <span className="gradient-text text-lg font-bold tracking-tight">Solana WTF</span>
-        </Link>
-        <Link href="/games" className="text-text-secondary hover:text-text-primary transition-colors text-sm">
-          ← Back to Games
-        </Link>
-      </nav>
+    <div className="min-h-screen flex flex-col" style={{ background: "var(--bg-0)" }}>
+      <CyberNav backTo={{ href: "/games", label: "Games" }} />
 
-      <div className="max-w-2xl mx-auto px-8 py-12">
+      <div className="flex-1 max-w-2xl mx-auto px-4 sm:px-8 py-8 sm:py-12 w-full">
         <div className="text-center mb-8">
-          <div className="text-5xl mb-4">🔗</div>
+          <div className="text-5xl mb-4">&#128279;</div>
           <h1 className="text-3xl font-bold mb-2">
             <span className="gradient-text">Connections</span>
           </h1>
@@ -179,10 +177,11 @@ export default function ConnectionsGame() {
           {Array.from({ length: maxMistakes }).map((_, i) => (
             <div
               key={i}
-              className="w-3 h-3 rounded-full"
+              className="w-3 h-3"
               style={{
                 background: i < mistakes ? "#FF4D4D" : "var(--surface-3)",
                 boxShadow: i < mistakes ? "0 0 8px rgba(255,77,77,0.4)" : "none",
+                clipPath: "polygon(2px 0%, calc(100% - 2px) 0%, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0% calc(100% - 2px), 0% 2px)",
               }}
             />
           ))}
@@ -192,14 +191,14 @@ export default function ConnectionsGame() {
         {solvedGroups.map((g, gi) => (
           <div
             key={g.category}
-            className={`${GROUP_BORDERS[gi]} rounded-xl p-4 mb-3 text-center`}
-            style={{ background: `${g.color}10` }}
+            className={`${GROUP_BORDERS[gi]} p-4 mb-3 text-center`}
+            style={{ background: `${g.color}10`, clipPath: "polygon(8px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px), 0% 8px)" }}
           >
             <div className="font-bold text-sm mb-1" style={{ color: g.color }}>
               {g.label}
             </div>
             <div className="text-text-secondary text-xs">
-              {g.terms.map((t) => t.term).join(" · ")}
+              {g.terms.map((t) => t.term).join(" \u00B7 ")}
             </div>
           </div>
         ))}
@@ -214,7 +213,7 @@ export default function ConnectionsGame() {
                 <button
                   key={t.id}
                   onClick={() => toggleSelect(t.id)}
-                  className="rounded-xl p-3 text-center text-xs font-medium transition-all duration-200"
+                  className="p-3 text-center text-xs font-medium transition-all duration-200"
                   style={{
                     background: selected.has(t.id)
                       ? "rgba(153,69,255,0.2)"
@@ -224,10 +223,11 @@ export default function ConnectionsGame() {
                       ? "var(--sol-purple)"
                       : "var(--text-primary)",
                     transform: selected.has(t.id) ? "scale(0.96)" : "scale(1)",
+                    clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
                   }}
                 >
                   {t.term.length > 20
-                    ? t.term.slice(0, 18) + "…"
+                    ? t.term.slice(0, 18) + "\u2026"
                     : t.term}
                 </button>
               ))}
@@ -236,7 +236,10 @@ export default function ConnectionsGame() {
             <div className="flex justify-center gap-3">
               <button
                 onClick={() => setSelected(new Set())}
-                className="px-6 py-2 rounded-xl border border-border text-text-secondary text-sm hover:text-text-primary transition-colors"
+                className="px-6 py-2 border border-border text-text-secondary text-sm hover:text-text-primary transition-colors"
+                style={{
+                  clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
+                }}
               >
                 Deselect All
               </button>
@@ -255,7 +258,7 @@ export default function ConnectionsGame() {
         {gameState === "finished" && (
           <div className="text-center mt-8">
             <div className="text-4xl mb-3">
-              {solvedGroups.length === 4 ? "🎉" : "😤"}
+              {solvedGroups.length === 4 ? "\uD83C\uDF89" : "\uD83D\uDE24"}
             </div>
             <h3 className="text-xl font-bold mb-2">
               {solvedGroups.length === 4 ? (
@@ -273,17 +276,18 @@ export default function ConnectionsGame() {
               .map((g, gi) => (
                 <div
                   key={g.category}
-                  className="rounded-xl p-4 mb-2 text-center"
+                  className="p-4 mb-2 text-center"
                   style={{
                     background: "var(--surface-1)",
                     border: "1px solid var(--border)",
+                    clipPath: "polygon(8px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px), 0% 8px)",
                   }}
                 >
                   <div className="font-bold text-sm mb-1 text-text-muted">
                     {g.label}
                   </div>
                   <div className="text-text-muted text-xs">
-                    {g.terms.map((t) => t.term).join(" · ")}
+                    {g.terms.map((t) => t.term).join(" \u00B7 ")}
                   </div>
                 </div>
               ))}
@@ -294,7 +298,10 @@ export default function ConnectionsGame() {
               </button>
               <Link
                 href="/games"
-                className="px-8 py-2.5 rounded-xl border border-border text-text-secondary text-sm hover:text-text-primary hover:border-border-hover transition-all"
+                className="px-8 py-2.5 border border-border text-text-secondary text-sm hover:text-[var(--cyber-cyan)] hover:border-border-hover transition-all"
+                style={{
+                  clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
+                }}
               >
                 Other Games
               </Link>
@@ -317,6 +324,8 @@ export default function ConnectionsGame() {
           }
         }
       `}</style>
+
+      <CyberFooter />
     </div>
   );
 }

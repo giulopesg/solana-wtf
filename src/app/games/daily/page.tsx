@@ -2,8 +2,11 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import CyberNav from "@/components/cyber-nav";
+import CyberFooter from "@/components/cyber-footer";
 import type { GlossaryTerm } from "@/lib/glossary-client";
 import { CATEGORY_LABELS } from "@/lib/glossary-client";
+import { recordGameResult } from "@/lib/unlocks";
 
 function censorDefinition(definition: string, termName: string): string {
   // Remove the term name itself and close variations
@@ -12,7 +15,7 @@ function censorDefinition(definition: string, termName: string): string {
 
   for (const word of termWords) {
     const regex = new RegExp(`\\b${word}\\b`, "gi");
-    censored = censored.replace(regex, "█".repeat(word.length));
+    censored = censored.replace(regex, "\u2588".repeat(word.length));
   }
 
   return censored;
@@ -45,6 +48,12 @@ export default function WTFDaily() {
         setDailyTerm(terms[idx]);
       });
   }, []);
+
+  useEffect(() => {
+    if (solved) {
+      recordGameResult("daily", 1);
+    }
+  }, [solved]);
 
   const handleGuess = () => {
     if (!guess.trim() || !dailyTerm || solved) return;
@@ -111,23 +120,12 @@ export default function WTFDaily() {
   }
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--bg-0)" }}>
-      {/* Nav */}
-      <nav className="flex items-center justify-between px-8 py-4 border-b border-border">
-        <Link href="/" className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sol-purple to-sol-green flex items-center justify-center">
-            <span className="text-white" style={{ fontFamily: "var(--font-pixel)", fontSize: "8px" }}>W</span>
-          </div>
-          <span className="gradient-text text-lg font-bold tracking-tight">Solana WTF</span>
-        </Link>
-        <Link href="/games" className="text-text-secondary hover:text-text-primary transition-colors text-sm">
-          ← Back to Games
-        </Link>
-      </nav>
+    <div className="min-h-screen flex flex-col" style={{ background: "var(--bg-0)" }}>
+      <CyberNav backTo={{ href: "/games", label: "Games" }} />
 
-      <div className="max-w-2xl mx-auto px-8 py-12">
+      <div className="flex-1 max-w-2xl mx-auto px-4 sm:px-8 py-8 sm:py-12 w-full">
         <div className="text-center mb-8">
-          <div className="text-5xl mb-4">❓</div>
+          <div className="text-5xl mb-4">&#10067;</div>
           <h1 className="text-3xl font-bold mb-2">
             <span className="gradient-text">WTF Daily</span>
           </h1>
@@ -177,7 +175,7 @@ export default function WTFDaily() {
 
               {/* Autocomplete suggestions */}
               {suggestions.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-1 rounded-xl overflow-hidden z-20" style={{ background: "var(--surface-2)", border: "1px solid var(--border)" }}>
+                <div className="absolute top-full left-0 right-0 mt-1 overflow-hidden z-20" style={{ background: "var(--surface-2)", border: "1px solid var(--border)", clipPath: "polygon(8px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px), 0% 8px)" }}>
                   {suggestions.map((s) => (
                     <button
                       key={s.id}
@@ -204,7 +202,7 @@ export default function WTFDaily() {
                 disabled={hintLevel >= 3}
                 className="text-text-muted text-xs hover:text-sol-blue transition-colors disabled:opacity-30"
               >
-                💡 Reveal hint ({3 - hintLevel} left)
+                &#128161; Reveal hint ({3 - hintLevel} left)
               </button>
               <span className="text-text-muted text-xs">
                 {attempts.length} attempt{attempts.length !== 1 ? "s" : ""}
@@ -217,11 +215,12 @@ export default function WTFDaily() {
                 {attempts.map((a, i) => (
                   <span
                     key={i}
-                    className="text-xs px-3 py-1 rounded-full"
+                    className="text-xs px-3 py-1"
                     style={{
                       background: "rgba(255,77,77,0.1)",
                       border: "1px solid rgba(255,77,77,0.2)",
                       color: "#FF4D4D",
+                      clipPath: "polygon(2px 0%, calc(100% - 2px) 0%, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0% calc(100% - 2px), 0% 2px)",
                     }}
                   >
                     {a}
@@ -234,7 +233,7 @@ export default function WTFDaily() {
           /* SOLVED */
           <div className="text-center">
             <div className="glow-card p-6 mb-6 neon-border-green">
-              <div className="text-4xl mb-3">🎉</div>
+              <div className="text-4xl mb-3">&#127881;</div>
               <h3 className="text-xl font-bold text-sol-green mb-2">
                 {dailyTerm.term}
               </h3>
@@ -258,7 +257,10 @@ export default function WTFDaily() {
               </Link>
               <Link
                 href="/games"
-                className="px-6 py-2.5 rounded-xl border border-border text-text-secondary text-sm hover:text-text-primary hover:border-border-hover transition-all"
+                className="px-6 py-2.5 border border-border text-text-secondary text-sm hover:text-[var(--cyber-cyan)] hover:border-border-hover transition-all"
+                style={{
+                  clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
+                }}
               >
                 Other Games
               </Link>
@@ -266,6 +268,8 @@ export default function WTFDaily() {
           </div>
         )}
       </div>
+
+      <CyberFooter />
     </div>
   );
 }

@@ -6,6 +6,8 @@ import {
   getRelatedTerms,
   CATEGORY_LABELS,
 } from "@/lib/glossary";
+import CyberNav from "@/components/cyber-nav";
+import CyberFooter from "@/components/cyber-footer";
 
 /* ---------- Static generation ---------- */
 
@@ -32,27 +34,27 @@ export async function generateMetadata({
 /* ---------- Category color mapping ---------- */
 
 const CATEGORY_COLORS: Record<string, { color: string; border: string; bg: string }> = {
-  "core-protocol": { color: "var(--sol-purple)", border: "rgba(153,69,255,0.35)", bg: "rgba(153,69,255,0.10)" },
-  defi:            { color: "var(--sol-green)",  border: "rgba(20,241,149,0.35)",  bg: "rgba(20,241,149,0.10)" },
-  "dev-tools":     { color: "var(--sol-blue)",   border: "rgba(3,225,255,0.35)",   bg: "rgba(3,225,255,0.10)" },
-  security:        { color: "var(--sol-magenta)", border: "rgba(220,31,255,0.35)", bg: "rgba(220,31,255,0.10)" },
-  network:         { color: "var(--sol-blue)",   border: "rgba(3,225,255,0.35)",   bg: "rgba(3,225,255,0.10)" },
-  infrastructure:  { color: "var(--sol-green)",  border: "rgba(20,241,149,0.35)",  bg: "rgba(20,241,149,0.10)" },
-  "token-ecosystem": { color: "#00ffa3",        border: "rgba(0,255,163,0.35)",   bg: "rgba(0,255,163,0.10)" },
-  "solana-ecosystem": { color: "var(--sol-purple)", border: "rgba(153,69,255,0.35)", bg: "rgba(153,69,255,0.10)" },
-  "programming-model": { color: "var(--sol-blue)", border: "rgba(3,225,255,0.35)", bg: "rgba(3,225,255,0.10)" },
-  "programming-fundamentals": { color: "var(--sol-magenta)", border: "rgba(220,31,255,0.35)", bg: "rgba(220,31,255,0.10)" },
-  "blockchain-general": { color: "var(--sol-purple)", border: "rgba(153,69,255,0.35)", bg: "rgba(153,69,255,0.10)" },
-  web3:            { color: "#ff6b9d",           border: "rgba(255,107,157,0.35)", bg: "rgba(255,107,157,0.10)" },
-  "ai-ml":         { color: "var(--sol-blue)",   border: "rgba(3,225,255,0.35)",   bg: "rgba(3,225,255,0.10)" },
-  "zk-compression": { color: "var(--sol-magenta)", border: "rgba(220,31,255,0.35)", bg: "rgba(220,31,255,0.10)" },
+  "core-protocol":              { color: "#14F195",      border: "rgba(20,241,149,0.35)",  bg: "rgba(20,241,149,0.10)" },
+  defi:                         { color: "#FF003F",      border: "rgba(255,0,63,0.35)",    bg: "rgba(255,0,63,0.10)" },
+  "dev-tools":                  { color: "#00FFFF",      border: "rgba(0,255,255,0.35)",   bg: "rgba(0,255,255,0.10)" },
+  security:                     { color: "#FF003F",      border: "rgba(255,0,63,0.35)",    bg: "rgba(255,0,63,0.10)" },
+  network:                      { color: "#00FFFF",      border: "rgba(0,255,255,0.35)",   bg: "rgba(0,255,255,0.10)" },
+  infrastructure:               { color: "#14F195",      border: "rgba(20,241,149,0.35)",  bg: "rgba(20,241,149,0.10)" },
+  "token-ecosystem":            { color: "#00FFFF",      border: "rgba(0,255,255,0.35)",   bg: "rgba(0,255,255,0.10)" },
+  "solana-ecosystem":           { color: "#BD00FF",      border: "rgba(189,0,255,0.35)",   bg: "rgba(189,0,255,0.10)" },
+  "programming-model":          { color: "#00FFFF",      border: "rgba(0,255,255,0.35)",   bg: "rgba(0,255,255,0.10)" },
+  "programming-fundamentals":   { color: "#BD00FF",      border: "rgba(189,0,255,0.35)",   bg: "rgba(189,0,255,0.10)" },
+  "blockchain-general":         { color: "#BD00FF",      border: "rgba(189,0,255,0.35)",   bg: "rgba(189,0,255,0.10)" },
+  web3:                         { color: "#14F195",      border: "rgba(20,241,149,0.35)",  bg: "rgba(20,241,149,0.10)" },
+  "ai-ml":                      { color: "#00FFFF",      border: "rgba(0,255,255,0.35)",   bg: "rgba(0,255,255,0.10)" },
+  "zk-compression":             { color: "#BD00FF",      border: "rgba(189,0,255,0.35)",   bg: "rgba(189,0,255,0.10)" },
 };
 
 function getCategoryStyle(category: string) {
   return CATEGORY_COLORS[category] ?? {
-    color: "var(--sol-purple)",
-    border: "rgba(153,69,255,0.35)",
-    bg: "rgba(153,69,255,0.10)",
+    color: "#BD00FF",
+    border: "rgba(189,0,255,0.35)",
+    bg: "rgba(189,0,255,0.10)",
   };
 }
 
@@ -96,65 +98,24 @@ export default async function TermDetailPage({
           style={{
             width: 350,
             height: 350,
-            background: "var(--sol-green)",
+            background: "var(--cyber-cyan)",
             bottom: "10%",
             right: "10%",
             animationDelay: "1.5s",
-            opacity: 0.2,
           }}
         />
       </div>
 
-      {/* Nav bar — matches home page */}
-      <nav className="relative z-10 flex items-center justify-between px-8 py-4">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sol-purple to-sol-green flex items-center justify-center">
-              <span
-                className="text-white"
-                style={{ fontFamily: "var(--font-pixel)", fontSize: "8px" }}
-              >
-                W
-              </span>
-            </div>
-            <span className="gradient-text text-lg font-bold tracking-tight">
-              Solana WTF
-            </span>
-          </Link>
-        </div>
-        <div className="flex items-center gap-5 text-sm">
-          <Link
-            href="/glossary"
-            className="text-text-secondary hover:text-text-primary transition-colors"
-          >
-            Glossary
-          </Link>
-          <Link
-            href="/games"
-            className="text-text-secondary hover:text-text-primary transition-colors"
-          >
-            Games
-          </Link>
-          <div className="flex gap-1 ml-2">
-            <button className="px-2.5 py-1 rounded-md bg-surface-2 text-xs text-text-primary">
-              EN
-            </button>
-            <button className="px-2.5 py-1 rounded-md text-xs text-text-muted hover:text-text-primary transition-colors">
-              PT
-            </button>
-            <button className="px-2.5 py-1 rounded-md text-xs text-text-muted hover:text-text-primary transition-colors">
-              ES
-            </button>
-          </div>
-        </div>
-      </nav>
+      {/* Nav */}
+      <CyberNav active="glossary" />
 
       {/* Main content */}
-      <main className="relative z-10 px-8 pt-4 pb-20 max-w-4xl mx-auto">
+      <main className="relative z-10 px-4 sm:px-8 pt-4 pb-16 sm:pb-20 max-w-4xl mx-auto">
         {/* Back link */}
         <Link
           href="/glossary"
-          className="inline-flex items-center gap-2 text-sm text-text-muted hover:text-sol-purple transition-colors mb-6 group"
+          className="inline-flex items-center gap-2 text-sm text-text-muted hover:text-[var(--cyber-cyan)] transition-colors duration-150 mb-6 group"
+          style={{ fontFamily: "var(--font-label)", letterSpacing: "1px", textTransform: "uppercase", fontSize: "12px" }}
         >
           <svg
             width="16"
@@ -163,7 +124,7 @@ export default async function TermDetailPage({
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
-            className="transition-transform group-hover:-translate-x-1"
+            className="transition-transform duration-150 group-hover:-translate-x-1"
           >
             <path d="M19 12H5M12 19l-7-7 7-7" />
           </svg>
@@ -178,14 +139,14 @@ export default async function TermDetailPage({
         >
           <Link
             href="/glossary"
-            className="text-text-muted hover:text-sol-purple transition-colors"
+            className="text-text-muted hover:text-[var(--cyber-cyan)] transition-colors duration-150"
           >
             Glossary
           </Link>
           <span className="text-text-muted">/</span>
           <Link
             href={`/glossary?category=${term.category}`}
-            className="transition-colors"
+            className="transition-colors duration-150"
             style={{ color: catStyle.color }}
           >
             {categoryLabel}
@@ -199,11 +160,15 @@ export default async function TermDetailPage({
           {/* Category badge + pixel ID */}
           <div className="flex items-center gap-3 mb-5">
             <span
-              className="px-3 py-1.5 rounded-full text-xs font-medium"
+              className="px-3 py-1.5 text-xs font-medium"
               style={{
                 color: catStyle.color,
                 background: catStyle.bg,
                 border: `1px solid ${catStyle.border}`,
+                fontFamily: "var(--font-label)",
+                letterSpacing: "1px",
+                textTransform: "uppercase",
+                clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
               }}
             >
               {categoryLabel}
@@ -220,7 +185,8 @@ export default async function TermDetailPage({
           </div>
 
           {/* Term name */}
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-6"
+            style={{ fontFamily: "var(--font-title)" }}>
             <span className="gradient-text">{term.term}</span>
           </h1>
 
@@ -230,9 +196,10 @@ export default async function TermDetailPage({
               <span
                 className="text-xs uppercase tracking-wider"
                 style={{
-                  fontFamily: "var(--font-pixel)",
-                  fontSize: "7px",
+                  fontFamily: "var(--font-title)",
+                  fontSize: "9px",
                   color: "var(--text-muted)",
+                  letterSpacing: "2px",
                 }}
               >
                 Also known as
@@ -240,11 +207,13 @@ export default async function TermDetailPage({
               {term.aliases.map((alias) => (
                 <span
                   key={alias}
-                  className="px-3 py-1 rounded-full text-xs"
+                  className="px-3 py-1 text-xs"
                   style={{
                     background: "var(--surface-2)",
                     color: "var(--text-secondary)",
                     border: "1px solid var(--border)",
+                    fontFamily: "var(--font-mono)",
+                    clipPath: "polygon(3px 0%, calc(100% - 3px) 0%, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0% calc(100% - 3px), 0% 3px)",
                   }}
                 >
                   {alias}
@@ -258,7 +227,7 @@ export default async function TermDetailPage({
             className="leading-[1.8] text-base md:text-lg max-w-[65ch]"
             style={{
               color: "var(--text-secondary)",
-              fontFamily: "var(--font-sans)",
+              fontFamily: "var(--font-mono)",
             }}
           >
             {term.definition}
@@ -291,10 +260,11 @@ export default async function TermDetailPage({
         {relatedTerms.length > 0 && (
           <section className="mt-12">
             <div className="flex items-center gap-3 mb-6">
-              <h2 className="text-lg font-semibold text-text-secondary">
+              <h2 className="text-lg font-semibold text-text-secondary"
+                style={{ fontFamily: "var(--font-label)", letterSpacing: "1px", textTransform: "uppercase" }}>
                 Related terms
               </h2>
-              <span className="pixel-badge border-sol-purple text-sol-purple">
+              <span className="pixel-badge" style={{ borderColor: "var(--cyber-cyan)", color: "var(--cyber-cyan)" }}>
                 {relatedTerms.length}
               </span>
             </div>
@@ -318,25 +288,30 @@ export default async function TermDetailPage({
                     <div className="glow-card p-5 h-full">
                       {/* Category badge */}
                       <span
-                        className="inline-block px-2.5 py-1 rounded-full text-[10px] font-medium mb-3"
+                        className="inline-block px-2.5 py-1 text-[10px] font-medium mb-3"
                         style={{
                           color: relCatStyle.color,
                           background: relCatStyle.bg,
                           border: `1px solid ${relCatStyle.border}`,
+                          fontFamily: "var(--font-label)",
+                          letterSpacing: "0.5px",
+                          textTransform: "uppercase",
+                          clipPath: "polygon(3px 0%, calc(100% - 3px) 0%, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0% calc(100% - 3px), 0% 3px)",
                         }}
                       >
                         {relCatLabel}
                       </span>
 
                       {/* Term name */}
-                      <h3 className="text-base font-semibold text-text-primary mb-2">
+                      <h3 className="text-base font-semibold text-text-primary mb-2"
+                        style={{ fontFamily: "var(--font-label)" }}>
                         {related.term}
                       </h3>
 
                       {/* Short definition */}
                       <p
                         className="text-sm leading-relaxed"
-                        style={{ color: "var(--text-muted)" }}
+                        style={{ color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}
                       >
                         {shortDef}
                       </p>
@@ -350,28 +325,7 @@ export default async function TermDetailPage({
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-border px-8 py-8">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-5 h-5 rounded bg-gradient-to-br from-sol-purple to-sol-green flex items-center justify-center">
-              <span
-                className="text-white"
-                style={{ fontFamily: "var(--font-pixel)", fontSize: "5px" }}
-              >
-                W
-              </span>
-            </div>
-            <span className="text-text-muted text-xs">
-              Solana WTF — What The Fork?!
-            </span>
-          </div>
-          <div className="text-text-muted text-xs">
-            Built on{" "}
-            <span className="text-sol-purple">@stbr/solana-glossary</span> —{" "}
-            {getAllTerms().length} terms
-          </div>
-        </div>
-      </footer>
+      <CyberFooter />
     </div>
   );
 }
@@ -384,59 +338,30 @@ function TermNotFound({ id }: { id: string }) {
       className="min-h-screen relative overflow-hidden flex flex-col"
       style={{ background: "var(--bg-0)" }}
     >
-      {/* Nav bar */}
-      <nav className="relative z-10 flex items-center justify-between px-8 py-4">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sol-purple to-sol-green flex items-center justify-center">
-              <span
-                className="text-white"
-                style={{ fontFamily: "var(--font-pixel)", fontSize: "8px" }}
-              >
-                W
-              </span>
-            </div>
-            <span className="gradient-text text-lg font-bold tracking-tight">
-              Solana WTF
-            </span>
-          </Link>
-        </div>
-        <div className="flex items-center gap-5 text-sm">
-          <Link
-            href="/glossary"
-            className="text-text-secondary hover:text-text-primary transition-colors"
-          >
-            Glossary
-          </Link>
-          <Link
-            href="/games"
-            className="text-text-secondary hover:text-text-primary transition-colors"
-          >
-            Games
-          </Link>
-        </div>
-      </nav>
+      {/* Nav */}
+      <CyberNav />
 
       {/* 404 content */}
       <div className="flex-1 flex items-center justify-center relative z-10">
         <div className="text-center max-w-md px-8">
           <div
             className="text-6xl font-bold mb-4 gradient-text"
-            style={{ fontFamily: "var(--font-pixel)", fontSize: "32px" }}
+            style={{ fontFamily: "var(--font-title)", fontSize: "48px", letterSpacing: "4px" }}
           >
             404
           </div>
-          <h1 className="text-2xl font-bold text-text-primary mb-3">
+          <h1 className="text-2xl font-bold text-text-primary mb-3"
+            style={{ fontFamily: "var(--font-title)" }}>
             WTF is{" "}
             <span
-              className="text-sol-purple"
-              style={{ fontFamily: "var(--font-mono)" }}
+              style={{ color: "var(--cyber-cyan)", fontFamily: "var(--font-mono)" }}
             >
               &quot;{id}&quot;
             </span>
             ?
           </h1>
-          <p className="text-text-muted text-sm mb-8 leading-relaxed">
+          <p className="text-text-muted text-sm mb-8 leading-relaxed"
+            style={{ fontFamily: "var(--font-mono)" }}>
             We couldn&apos;t find that term in our glossary. It might not exist
             yet, or you may have followed a broken link.
           </p>
@@ -459,11 +384,15 @@ function TermNotFound({ id }: { id: string }) {
             </Link>
             <Link
               href={`/decoder?term=${id}`}
-              className="px-6 py-2.5 rounded-xl text-sm font-medium transition-all no-underline"
+              className="px-6 py-2.5 text-sm font-medium transition-all duration-150 no-underline border"
               style={{
                 background: "var(--surface-2)",
                 color: "var(--text-secondary)",
-                border: "1px solid var(--border)",
+                borderColor: "var(--border)",
+                fontFamily: "var(--font-label)",
+                letterSpacing: "1px",
+                textTransform: "uppercase",
+                clipPath: "polygon(6px 0%, calc(100% - 6px) 0%, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0% calc(100% - 6px), 0% 6px)",
               }}
             >
               Try the Decoder
@@ -479,7 +408,7 @@ function TermNotFound({ id }: { id: string }) {
           style={{
             width: 400,
             height: 400,
-            background: "var(--sol-magenta)",
+            background: "var(--cyber-magenta)",
             top: "20%",
             left: "40%",
             opacity: 0.15,

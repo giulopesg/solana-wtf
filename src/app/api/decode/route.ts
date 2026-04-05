@@ -328,7 +328,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const personalityId = personality || "degen";
+    const VALID_PERSONALITIES: PersonalityId[] = ["maid", "dm", "degen", "glados"];
+    const personalityId: PersonalityId =
+      VALID_PERSONALITIES.includes(personality as PersonalityId)
+        ? (personality as PersonalityId)
+        : "maid";
 
     // Find terms
     const terms = findTermsInText(text);

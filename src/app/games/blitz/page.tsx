@@ -2,8 +2,11 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import CyberNav from "@/components/cyber-nav";
+import CyberFooter from "@/components/cyber-footer";
 import type { GlossaryTerm } from "@/lib/glossary-client";
 import { CATEGORY_LABELS } from "@/lib/glossary-client";
+import { recordGameResult } from "@/lib/unlocks";
 
 function shuffleArray<T>(arr: T[]): T[] {
   const shuffled = [...arr];
@@ -107,26 +110,22 @@ export default function CategoryBlitz() {
     }
   };
 
+  useEffect(() => {
+    if (gameState === "finished" && score > 0) {
+      recordGameResult("blitz", score);
+    }
+  }, [gameState, score]);
+
   const timerColor = timeLeft > 20 ? "var(--sol-green)" : timeLeft > 10 ? "#FFB800" : "#FF4D4D";
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--bg-0)" }}>
-      <nav className="flex items-center justify-between px-8 py-4 border-b border-border">
-        <Link href="/" className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sol-purple to-sol-green flex items-center justify-center">
-            <span className="text-white" style={{ fontFamily: "var(--font-pixel)", fontSize: "8px" }}>W</span>
-          </div>
-          <span className="gradient-text text-lg font-bold tracking-tight">Solana WTF</span>
-        </Link>
-        <Link href="/games" className="text-text-secondary hover:text-text-primary transition-colors text-sm">
-          ← Back to Games
-        </Link>
-      </nav>
+    <div className="min-h-screen flex flex-col" style={{ background: "var(--bg-0)" }}>
+      <CyberNav backTo={{ href: "/games", label: "Games" }} />
 
-      <div className="max-w-2xl mx-auto px-8 py-12">
+      <div className="flex-1 max-w-2xl mx-auto px-4 sm:px-8 py-8 sm:py-12 w-full">
         {gameState === "idle" && (
           <div className="text-center">
-            <div className="text-6xl mb-6">🏷️</div>
+            <div className="text-6xl mb-6">&#127991;&#65039;</div>
             <h1 className="text-3xl font-bold mb-3">
               <span className="gradient-text">Category Blitz</span>
             </h1>
@@ -150,7 +149,7 @@ export default function CategoryBlitz() {
               </div>
               <div
                 className="text-2xl font-bold"
-                style={{ fontFamily: "var(--font-pixel)", color: timerColor, fontSize: "20px" }}
+                style={{ fontFamily: "var(--font-title)", color: timerColor, fontSize: "20px" }}
               >
                 {timeLeft}s
               </div>
@@ -194,11 +193,12 @@ export default function CategoryBlitz() {
                 <button
                   key={cat}
                   onClick={() => handleAnswer(cat)}
-                  className="p-4 rounded-xl text-sm font-medium transition-all duration-200 hover:translate-y-[-2px] text-center"
+                  className="p-4 text-sm font-medium transition-all duration-200 hover:translate-y-[-2px] text-center"
                   style={{
                     background: `${CATEGORY_COLORS[cat] || "#9945FF"}10`,
                     border: `1px solid ${CATEGORY_COLORS[cat] || "#9945FF"}30`,
                     color: CATEGORY_COLORS[cat] || "#9945FF",
+                    clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
                   }}
                 >
                   {CATEGORY_LABELS[cat] || cat}
@@ -211,7 +211,7 @@ export default function CategoryBlitz() {
         {gameState === "finished" && (
           <div className="text-center">
             <div className="text-6xl mb-4">
-              {score >= 20 ? "🏆" : score >= 10 ? "🔥" : "💪"}
+              {score >= 20 ? "\uD83C\uDFC6" : score >= 10 ? "\uD83D\uDD25" : "\uD83D\uDCAA"}
             </div>
             <h2 className="text-3xl font-bold mb-2">
               <span className="gradient-text">{score} correct</span>
@@ -222,13 +222,21 @@ export default function CategoryBlitz() {
             </p>
             <div className="flex gap-4 justify-center">
               <button onClick={startGame} className="neon-btn text-sm py-2.5 px-8">Play Again</button>
-              <Link href="/games" className="px-8 py-2.5 rounded-xl border border-border text-text-secondary text-sm hover:text-text-primary hover:border-border-hover transition-all">
+              <Link
+                href="/games"
+                className="px-8 py-2.5 border border-border text-text-secondary text-sm hover:text-[var(--cyber-cyan)] hover:border-border-hover transition-all"
+                style={{
+                  clipPath: "polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px)",
+                }}
+              >
                 Other Games
               </Link>
             </div>
           </div>
         )}
       </div>
+
+      <CyberFooter />
     </div>
   );
 }
