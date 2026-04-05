@@ -15,6 +15,7 @@ import {
   recordGameResult as rawRecordGameResult,
   recordDecode as rawRecordDecode,
   checkUnlocks,
+  checkSkinUnlock,
 } from "@/lib/unlocks";
 import { useAuth } from "@/lib/auth-context";
 import {
@@ -151,6 +152,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const recordDecodeCtx = useCallback(
     (personalityId: string) => {
+      // Capture old count before incrementing
+      const oldCount = getProgress().decodeCounts[personalityId] || 0;
+
       // Always write to localStorage
       const updated = rawRecordDecode(personalityId);
       const before = [...updated.unlockedPersonalities];
@@ -161,6 +165,15 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       setProgress({ ...updated });
       for (const id of newUnlocks) {
         fireUnlockToast(id);
+      }
+
+      // Check for skin unlock threshold crossing
+      const newCount = oldCount + 1;
+      const skinUnlock = checkSkinUnlock(personalityId, oldCount, newCount);
+      if (skinUnlock) {
+        window.dispatchEvent(
+          new CustomEvent("solana-wtf-skin-unlock", { detail: skinUnlock })
+        );
       }
 
       // If authenticated, also sync to cloud

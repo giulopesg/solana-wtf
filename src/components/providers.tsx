@@ -10,6 +10,7 @@ import { PhantomWalletAdapter } from "@solana/wallet-adapter-wallets";
 import { AuthProvider } from "@/lib/auth-context";
 import { ProgressProvider } from "@/lib/progress-context";
 import { ToastProvider } from "@/components/toast-provider";
+import SkinRevealOverlay from "@/components/skin-reveal-overlay";
 
 import "@solana/wallet-adapter-react-ui/styles.css";
 
@@ -26,6 +27,7 @@ export default function Providers({ children }: { children: ReactNode }) {
           <AuthProvider>
             <ProgressProvider>
               <ToastProvider>{children}</ToastProvider>
+              <SkinRevealOverlay />
             </ProgressProvider>
           </AuthProvider>
         </WalletModalProvider>

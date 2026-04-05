@@ -154,6 +154,40 @@ export function getUnlockRequirement(id: string): string {
   }
 }
 
+/* ─── Skin Unlocks ─────────────────────────────────────────── */
+
+export interface SkinUnlockDef {
+  personalityId: string;
+  skinId: string;
+  unlockAt: number;
+  label: string;
+  src: string;
+}
+
+export const SKIN_UNLOCKS: readonly SkinUnlockDef[] = [
+  { personalityId: "maid", skinId: "cyber", unlockAt: 5, label: "Neon Cyber", src: "/personalities/maidchain-herocyber.png" },
+  { personalityId: "maid", skinId: "classic", unlockAt: 15, label: "Classic", src: "/personalities/maidchan-hero.png" },
+  { personalityId: "dm", skinId: "cyber", unlockAt: 5, label: "Neon Cyber", src: "/personalities/dedmaster-herocyber.png" },
+  { personalityId: "dm", skinId: "classic", unlockAt: 15, label: "Classic", src: "/personalities/dedmaster-hero.png" },
+] as const;
+
+export function checkSkinUnlock(
+  personalityId: string,
+  oldCount: number,
+  newCount: number
+): SkinUnlockDef | null {
+  for (const skin of SKIN_UNLOCKS) {
+    if (
+      skin.personalityId === personalityId &&
+      oldCount < skin.unlockAt &&
+      newCount >= skin.unlockAt
+    ) {
+      return skin;
+    }
+  }
+  return null;
+}
+
 /* ─── Unlock Progress (structured data for UI) ───────────────── */
 
 export interface UnlockPathProgress {
