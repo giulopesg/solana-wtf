@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 
 /* ------------------------------------------------------------------ */
@@ -60,25 +60,27 @@ const GAMES = [
 /*  Component                                                           */
 /* ------------------------------------------------------------------ */
 
+function subscribeLocale(callback: () => void) {
+  window.addEventListener("locale-change", callback);
+  return () => window.removeEventListener("locale-change", callback);
+}
+
+function getLocaleSnapshot() {
+  const saved = localStorage.getItem("solana-wtf-locale");
+  return saved && ["en", "pt", "es"].includes(saved) ? saved : "en";
+}
+
+function getLocaleServerSnapshot() {
+  return "en";
+}
+
 interface HomeSectionsProps {
   categories: string[];
   categoryLabels: Record<string, string>;
 }
 
 export default function HomeSections({ categories, categoryLabels }: HomeSectionsProps) {
-  const [locale, setLocale] = useState("en");
-
-  useEffect(() => {
-    const saved = localStorage.getItem("solana-wtf-locale");
-    if (saved && ["en", "pt", "es"].includes(saved)) setLocale(saved);
-
-    const handler = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (detail && ["en", "pt", "es"].includes(detail)) setLocale(detail);
-    };
-    window.addEventListener("locale-change", handler);
-    return () => window.removeEventListener("locale-change", handler);
-  }, []);
+  const locale = useSyncExternalStore(subscribeLocale, getLocaleSnapshot, getLocaleServerSnapshot);
 
   const t = T[locale] || T.en;
 

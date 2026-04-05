@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useRef, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getProgress, getUnlockRequirement } from "@/lib/unlocks";
@@ -48,16 +48,22 @@ const PERSONALITIES = [
   },
 ];
 
+const DEFAULT_UNLOCKED = ["maid", "dm"];
+
 export default function HeroDecode() {
   const router = useRouter();
   const [text, setText] = useState("");
   const [personality, setPersonality] = useState("maid");
-  const [unlockedIds, setUnlockedIds] = useState<string[]>(["maid", "dm"]);
+  const unlockedRef = useRef<string[] | null>(null);
+  const unlockedIds = useSyncExternalStore(
+    () => () => {},
+    () => {
+      if (!unlockedRef.current) unlockedRef.current = getProgress().unlockedPersonalities;
+      return unlockedRef.current;
+    },
+    () => DEFAULT_UNLOCKED
+  );
   const [lockedModal, setLockedModal] = useState<typeof PERSONALITIES[number] | null>(null);
-
-  useEffect(() => {
-    setUnlockedIds(getProgress().unlockedPersonalities);
-  }, []);
 
   const handleDecode = () => {
     if (!text.trim()) return;

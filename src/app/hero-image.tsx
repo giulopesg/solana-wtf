@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 
 const HERO_IMAGES: Record<string, string> = {
@@ -17,11 +17,7 @@ const PERSONALITIES = [
 
 export default function HeroImage() {
   const [activeId, setActiveId] = useState("maid");
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    setLoaded(true);
-  }, []);
+  const loaded = useSyncExternalStore(() => () => {}, () => true, () => false);
 
   const heroSrc = HERO_IMAGES[activeId];
 

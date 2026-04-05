@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import CyberNav from "@/components/cyber-nav";
 import CyberFooter from "@/components/cyber-footer";
 

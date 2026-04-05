@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { GlossaryTerm } from "@/lib/glossary-client";
 import CyberNav from "@/components/cyber-nav";
@@ -28,13 +28,21 @@ interface GlossaryClientProps {
 /*  Constants                                                          */
 /* ------------------------------------------------------------------ */
 
-const LOCALES = [
-  { code: "en", label: "EN" },
-  { code: "pt", label: "PT" },
-  { code: "es", label: "ES" },
-] as const;
+type LocaleCode = "en" | "pt" | "es";
 
-type LocaleCode = (typeof LOCALES)[number]["code"];
+function subscribeLocale(callback: () => void) {
+  window.addEventListener("locale-change", callback);
+  return () => window.removeEventListener("locale-change", callback);
+}
+
+function getLocaleSnapshot(): LocaleCode {
+  const saved = localStorage.getItem("solana-wtf-locale");
+  return saved && ["en", "pt", "es"].includes(saved) ? (saved as LocaleCode) : "en";
+}
+
+function getLocaleServerSnapshot(): LocaleCode {
+  return "en";
+}
 
 /** Deterministic color for each category (cycles through accent colors). */
 const CATEGORY_COLORS: Record<string, { border: string; text: string; bg: string }> = {
@@ -214,26 +222,15 @@ export default function GlossaryClient({
 }: GlossaryClientProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [locale, setLocale] = useState<LocaleCode>("en");
+  const locale = useSyncExternalStore(subscribeLocale, getLocaleSnapshot, getLocaleServerSnapshot);
   const [page, setPage] = useState(1);
 
-  /* Sync locale with CyberNav via localStorage + custom event */
-  useEffect(() => {
-    const saved = localStorage.getItem("solana-wtf-locale") as LocaleCode;
-    if (saved && ["en", "pt", "es"].includes(saved)) {
-      setLocale(saved);
-    }
-
-    const handler = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (["en", "pt", "es"].includes(detail)) {
-        setLocale(detail as LocaleCode);
-        setPage(1);
-      }
-    };
-    window.addEventListener("locale-change", handler);
-    return () => window.removeEventListener("locale-change", handler);
-  }, []);
+  /* Reset page when locale changes */
+  const [prevLocale, setPrevLocale] = useState(locale);
+  if (prevLocale !== locale) {
+    setPrevLocale(locale);
+    setPage(1);
+  }
 
   /* Current terms for the active locale */
   const allTerms = localeData[locale];

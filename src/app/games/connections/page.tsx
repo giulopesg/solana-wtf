@@ -273,7 +273,7 @@ export default function ConnectionsGame() {
             {/* Show unsolved groups */}
             {groups
               .filter((g) => !solvedGroups.find((s) => s.category === g.category))
-              .map((g, gi) => (
+              .map((g) => (
                 <div
                   key={g.category}
                   className="p-4 mb-2 text-center"

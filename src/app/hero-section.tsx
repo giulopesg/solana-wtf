@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useRef, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -269,6 +269,24 @@ function HudCorner({ position, color = "#00FFFF" }: { position: "tl" | "tr" | "b
   );
 }
 
+/* ─── Helpers for useSyncExternalStore ──────────────────────── */
+
+const DEFAULT_UNLOCKED = ["maid", "dm"];
+
+function subscribeLocale(callback: () => void) {
+  window.addEventListener("locale-change", callback);
+  return () => window.removeEventListener("locale-change", callback);
+}
+
+function getLocaleSnapshot() {
+  const saved = localStorage.getItem("solana-wtf-locale");
+  return saved && ["en", "pt", "es"].includes(saved) ? saved : "en";
+}
+
+function getLocaleServerSnapshot() {
+  return "en";
+}
+
 /* ─── Main Component ────────────────────────────────────────── */
 
 interface HeroSectionProps {
@@ -281,26 +299,19 @@ export default function HeroSection({ totalTerms = 0, totalCategories = 0 }: Her
   const [text, setText] = useState("");
   const [personality, setPersonality] = useState("maid");
   const [skinIdx, setSkinIdx] = useState(0);
-  const [unlockedIds, setUnlockedIds] = useState<string[]>(["maid", "dm"]);
+  const unlockedRef = useRef<string[] | null>(null);
+  const unlockedIds = useSyncExternalStore(
+    () => () => {},
+    () => {
+      if (!unlockedRef.current) unlockedRef.current = getProgress().unlockedPersonalities;
+      return unlockedRef.current;
+    },
+    () => DEFAULT_UNLOCKED
+  );
   const [lockedModal, setLockedModal] = useState<Personality | null>(null);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
   const [decodeHovered, setDecodeHovered] = useState(false);
-  const [locale, setLocale] = useState("en");
-
-  useEffect(() => {
-    setUnlockedIds(getProgress().unlockedPersonalities);
-    setMounted(true);
-
-    const saved = localStorage.getItem("solana-wtf-locale");
-    if (saved && ["en", "pt", "es"].includes(saved)) setLocale(saved);
-
-    const handler = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (detail && ["en", "pt", "es"].includes(detail)) setLocale(detail);
-    };
-    window.addEventListener("locale-change", handler);
-    return () => window.removeEventListener("locale-change", handler);
-  }, []);
+  const locale = useSyncExternalStore(subscribeLocale, getLocaleSnapshot, getLocaleServerSnapshot);
 
   const handleDecode = () => {
     if (!text.trim()) return;

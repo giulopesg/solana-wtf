@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 
 /* ------------------------------------------------------------------ */
@@ -12,6 +12,20 @@ const LOCALES = [
   { code: "pt", label: "PT" },
   { code: "es", label: "ES" },
 ] as const;
+
+function subscribeLocale(callback: () => void) {
+  window.addEventListener("locale-change", callback);
+  return () => window.removeEventListener("locale-change", callback);
+}
+
+function getLocaleSnapshot() {
+  const saved = localStorage.getItem("solana-wtf-locale");
+  return saved && ["en", "pt", "es"].includes(saved) ? saved : "en";
+}
+
+function getLocaleServerSnapshot() {
+  return "en";
+}
 
 /* ------------------------------------------------------------------ */
 /*  Styles                                                             */
@@ -91,12 +105,10 @@ function NavLink({
 /* ------------------------------------------------------------------ */
 
 function LangButton({
-  code,
   label,
   isActive,
   onClick,
 }: {
-  code: string;
   label: string;
   isActive: boolean;
   onClick: () => void;
@@ -142,18 +154,10 @@ interface CyberNavProps {
 
 export default function CyberNav({ active, backTo }: CyberNavProps) {
   const [backHovered, setBackHovered] = useState(false);
-  const [locale, setLocaleState] = useState("en");
+  const locale = useSyncExternalStore(subscribeLocale, getLocaleSnapshot, getLocaleServerSnapshot);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  useEffect(() => {
-    const saved = localStorage.getItem("solana-wtf-locale");
-    if (saved && ["en", "pt", "es"].includes(saved)) {
-      setLocaleState(saved);
-    }
-  }, []);
-
   const setLocale = (code: string) => {
-    setLocaleState(code);
     localStorage.setItem("solana-wtf-locale", code);
     window.dispatchEvent(new CustomEvent("locale-change", { detail: code }));
   };
@@ -180,7 +184,6 @@ export default function CyberNav({ active, backTo }: CyberNavProps) {
       {LOCALES.map((l) => (
         <LangButton
           key={l.code}
-          code={l.code}
           label={l.label}
           isActive={locale === l.code}
           onClick={() => setLocale(l.code)}
