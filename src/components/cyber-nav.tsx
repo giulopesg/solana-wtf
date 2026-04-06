@@ -311,9 +311,10 @@ export default function CyberNav({ active, backTo }: CyberNavProps) {
           </div>
         </div>
 
-        {/* Mobile: lang toggle + hamburger */}
+        {/* Mobile: lang toggle + auth + hamburger */}
         <div className="flex md:hidden" style={{ alignItems: "center", gap: 8 }}>
           {langToggle}
+          <AuthButton />
           {!backTo && (
             <button
               onClick={() => setMenuOpen(!menuOpen)}
