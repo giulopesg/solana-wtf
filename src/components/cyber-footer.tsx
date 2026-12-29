@@ -142,7 +142,7 @@ export default function CyberFooter() {
           }}
         >
           <a
-            href="https://www.linkedin.com/in/giulopesg"
+            href="https://www.linkedin.com/in/giulianalg"
             target="_blank"
             rel="noopener noreferrer"
             style={{ color: "#4A5070", textDecoration: "none" }}

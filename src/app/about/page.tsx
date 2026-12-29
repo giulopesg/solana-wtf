@@ -67,7 +67,7 @@ const SKILLS = [
 
 const LINKS = [
   { label: "Portfolio", url: "https://www.giulopesgalvao.com.br", icon: "🌐" },
-  { label: "LinkedIn", url: "https://www.linkedin.com/in/giulopesg", icon: "💼" },
+  { label: "LinkedIn", url: "https://www.linkedin.com/in/giulianalg", icon: "💼" },
 ];
 
 /* ------------------------------------------------------------------ */
